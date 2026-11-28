@@ -1142,4 +1142,63 @@ packages:
   #         tsungen3_sn: !secret mx1000_sn1 
   #         tsungen3_poll_interval: '3s'
 
+################### AC coupled batteries ####################
+
+  # modbus_tcp_0:
+    # url: https://github.com/SeByDocKy/pvbrain2
+    # ref: main
+    # refresh: 0s
+    # files:
+      # - path: 'pvbrain2/base/device_modbus_tcp.yaml'
+        # vars:
+          # modbus_id: 'modbus_tcp_0'
+          # modbus_ip_address: '192.168.1.55'
+          # modbus_ip_port: '502'
+          # modbus_send_wait_time: '100ms'
+          # modbus_turnaround_time: '100ms'          
+
+  # ecoflow_s5k:
+    # url: https://github.com/SeByDocKy/pvbrain2
+    # ref: main
+    # refresh: 0s
+    # files:
+      # - path: 'pvbrain2/ac_coupled_batteries/ecoflow/stream/device_ecoflow_stream.yaml'
+        # vars:
+          # ecoflow_name: 's5k'
+          # ecoflow_id: 's5k_hub'
+          # ecoflow_model: 'stream5000'   # or stream_ac5000
+          # ecoflow_modbus_controller: 'modbus_tcp_0'
+          # ecoflow_modbus_address: '1'
+          # ecoflow_fast_update_interval: '5s'
+          # ecoflow_slow_update_interval: '60s'
+          # ecoflow_charge_sign: 'positive'   # check it, see the README
+
+  # sb4:
+    # url: https://github.com/SeByDocKy/pvbrain2
+    # ref: main
+    # refresh: 0s
+    # files:
+      # - path: 'pvbrain2/ac_coupled_batteries/anker/solix/device_anker_solix.yaml'
+        # vars:
+          # anker_solix_name: 'sb4'
+          # anker_solix_id: 'sb4'
+          # anker_solix_model: 'sb4_e5000_pro'
+          # anker_solix_modbus_controller: 'modbus_tcp_0'
+          # anker_solix_modbus_address: '1'
+          # anker_solix_fast_update_interval: '5s'
+          # anker_solix_slow_update_interval: '60s'
+          
+  # balco500:
+    # url: https://github.com/SeByDocKy/pvbrain2
+    # ref: main
+    # refresh: 0s
+    # files:
+      # - path: 'pvbrain2/ac_coupled_batteries/bluetti/balco/device_bluetti_balco500.yaml'
+        # vars:
+          # bluetti_name: 'balco500'
+          # bluetti_id: 'balco500_hub'
+          # bluetti_modbus_controller: 'modbus_tcp_0'
+          # bluetti_modbus_address: '1'
+          # bluetti_fast_update_interval: '5s'
+          # bluetti_slow_update_interval: '60s'
   
