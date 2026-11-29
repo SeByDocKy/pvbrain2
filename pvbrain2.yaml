@@ -1143,6 +1143,7 @@ packages:
   #         tsungen3_poll_interval: '3s'
 
 ################### AC coupled batteries ####################
+###### Modbus TCP compatible models ######
 
   # modbus_tcp_0:
     # url: https://github.com/SeByDocKy/pvbrain2
@@ -1201,4 +1202,19 @@ packages:
           # bluetti_modbus_address: '1'
           # bluetti_fast_update_interval: '5s'
           # bluetti_slow_update_interval: '60s'
+
+  # venus:
+  #   url: https://github.com/SeByDocKy/pvbrain2
+  #   ref: main
+  #   refresh: 0s
+  #   files:
+  #     - path: 'pvbrain2/ac_coupled_batteries/marstek/venus/device_marstek.yaml'
+  #       vars:
+  #         marstek_model: 'e_v3'   # a | d | e_v12 | e_v3
+  #         marstek_name: 'venus'
+  #         marstek_id: 'venus'
+  #         marstek_modbus_controller: 'modbus_tcp_0'
+  #         marstek_modbus_address: '1'
+  #         marstek_fast_update_interval: '10s'
+  #         marstek_slow_update_interval: '60s'          
   
