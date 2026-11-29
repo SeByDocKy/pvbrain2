@@ -1237,5 +1237,39 @@ packages:
   #         zensdk_write_flash_on_stop: false
   #         zensdk_poll_interval: '5s'
 
+  # sf:
+  #   url: https://github.com/SeByDocKy/pvbrain2
+  #   ref: main
+  #   refresh: 0s
+  #   files:
+  #     - path: 'pvbrain2/ac_coupled_batteries/indevolt/flex/device_indevolt.yaml'
+  #       vars:
+  #         indevolt_name: 'sf'
+  #         indevolt_id: 'sf'
+  #         indevolt_ip_address: '192.168.1.70'   # fixed IP of the battery (DHCP reservation)
+  #         indevolt_ip_port: '8080'              # local HTTP "OpenData" API (enable it in the INDEVOLT app)
+  #         indevolt_model: 'SF3000'              # SF3000, SF2000 / PF2000 or BK1600 / BK1600_ULTRA
+  #         indevolt_fast_poll_interval: '5s'     # power, SOC, state, work mode ...
+  #         indevolt_normal_poll_interval: '20s'  # voltages, temperatures, energies, packs
+  #         indevolt_slow_poll_interval: '60s'    # serial numbers, firmwares, settings
+
+######### MQTT server ######
+
+
+ # sv3:
+ #    url: https://github.com/SeByDocKy/pvbrain2
+ #    ref: main
+ #    refresh: 0s
+ #    files:
+ #      - path: 'pvbrain2/ac_coupled_batteries/jackery/solarvault/device_jackerysv3.yaml'
+ #        vars:
+ #          jackerysv3_name: 'sv3'
+ #          jackerysv3_id: 'sv3'
+ #          jackerysv3_ip_address: '192.168.1.60'
+ #          jackerysv3_sn: !secret sf3_sn1
+ #          jackerysv3_token: !secret sf3_token1
+ #          jackerysv3_poll_interval: '5s'
+  
+
   
   
