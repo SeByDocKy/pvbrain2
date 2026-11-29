@@ -1216,5 +1216,26 @@ packages:
   #         marstek_modbus_controller: 'modbus_tcp_0'
   #         marstek_modbus_address: '1'
   #         marstek_fast_update_interval: '10s'
-  #         marstek_slow_update_interval: '60s'          
+  #         marstek_slow_update_interval: '60s'       
+
+  ###################  API GET/POST based  ##################
+
+  # sf2400:
+  #   url: https://github.com/SeByDocKy/pvbrain2
+  #   ref: main
+  #   refresh: 0s
+  #   files:
+  #     - path: 'pvbrain2/ac_coupled_batteries/zendure/zensdk/device_zensdk.yaml'
+  #       vars:
+  #         zensdk_id: 'mx1000'
+  #         zensdk_name: 'mx1000'
+  #         zensdk_ip_address: '192.168.1.60'
+  #         zensdk_ip_port: 80
+  #         zensdk_model: 'SF2400_AC_PLUS'
+  #         zensdk_sn: !secret sf2400_sn1
+  #         zensdk_soc_scale: 10
+  #         zensdk_write_flash_on_stop: false
+  #         zensdk_poll_interval: '5s'
+
+  
   
