@@ -102,6 +102,27 @@ __Dummy procedure (for newbabies) :__
 > <br/>_Video in French._
 > </details>
 
+__AI assisted procedure :__
+
+> <details>
+><summary>Click here for show the AI assisted procedure. :arrow_heading_down:</summary>
+>
+> :back:
+>
+> The [pvbrain2-config](../main/.claude/skills/pvbrain2-config/SKILL.md) skill tells an AI agent how to generate your `pvbrain2.yaml` with remote packages.
+>
+> - __Agent working in a clone of this repository__ (Claude Code, GitHub Copilot, Codex...): just describe your installation.
+> - __Chat assistant__ (it must be able to read GitHub): copy the sentence below and replace the devices with yours.
+>
+> ```text
+> Read https://github.com/SeByDocKy/pvbrain2/blob/main/.claude/skills/pvbrain2-config/SKILL.md and follow it
+> to generate my pvbrain2.yaml: single phase Deye inverter, battery with a JK PB BMS, SmartShunt.
+> ```
+>
+> Always check the wiring, baud rates and addresses of the generated file before flashing it.
+> An assistant that cannot run code will not run the verification scripts.
+> </details>
+
 # Main PCB Layout :
 
 | 3D View                   | Copper Area               |
