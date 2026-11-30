@@ -47,6 +47,9 @@ Preferences, for a new file. If the user gives their own file or wiring, keep it
   The board has RJ45 sockets wired to channels 0, 3 and 7: on 0 (Deye) and 3 (SRNE) the inverter or charger cable plugs
   straight into the board. Say so in the wiring table. (RJ45 is only the connector here, not an Ethernet network.)
 - For a Modbus device, these rules apply to the UART of its bus (`modbus_uart_id`).
+- Victron: the supported products talk VE.Direct, 19200 8N1, each one on its own dedicated UART (never shared, one
+  UART per unit, so two MPPT chargers take two UARTs): SmartShunt, SmartSolar MPPT chargers, Multi RS inverter.
+  The repository has no MultiPlus-II package: say so instead of reusing the Multi RS one.
 
 ## Steps
 1. Read the files above.
