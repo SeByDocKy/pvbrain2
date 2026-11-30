@@ -1,0 +1,259 @@
+# Hoymiles HiBattery 4020 X over local MQTT (the battery is a client of the broker running on the ESP32).
+# Not validated on real hardware yet: keep log_traffic on for the first connection and compare the readings with the
+# S-Miles app before driving the battery.
+# The mqtt_broker is declared in your own YAML, so that several batteries can share it. Your YAML also needs a time
+# source with id my_time (energy_yesterday).
+# Time-of-use plans are specific to each installation: add `hibattery: tou_plans:`, `select: tou_plan` and
+# `button: send_tou_plan` in your own YAML, see components/hibattery/test_hibattery.yaml.
+# Package vars: hibattery_name, hibattery_id, hibattery_broker_id (id of the mqtt_broker), hibattery_device_id
+# (MSA-... identifier of the MQTT topics), hibattery_setpoint_refresh (1s..50s), hibattery_offline_timeout,
+# hibattery_max_power (W). my_hours / my_minute / my_second: substitutions giving the time of the daily snapshot.
+
+external_components:
+  - source: github://SeByDocKy/myESPhome
+    components: [hibattery, mqtt_broker]
+    refresh: 10s
+
+globals:
+  - id: ${hibattery_name}_energy_yesterday_global
+    type: float
+    restore_value: yes
+
+time:
+  - platform: sntp
+    id: !extend my_time
+    on_time:
+      - seconds: ${my_second}
+        minutes: ${my_minute}
+        hours: ${my_hours}
+        then:
+          - lambda: |-
+              // keep the previous value if the battery is offline
+              if (id(${hibattery_name}_energy_today).has_state() && !std::isnan(id(${hibattery_name}_energy_today).state))
+                id(${hibattery_name}_energy_yesterday_global) = id(${hibattery_name}_energy_today).state;
+
+hibattery:
+  id: ${hibattery_id}
+  mqtt_broker_id: ${hibattery_broker_id}
+  device_id: ${hibattery_device_id}
+  setpoint_refresh: ${hibattery_setpoint_refresh}
+  offline_timeout: ${hibattery_offline_timeout}
+  max_power: ${hibattery_max_power}
+
+sensor:
+  - platform: hibattery
+    hibattery_id: ${hibattery_id}
+    rssi:
+      name: ${name}_${hibattery_name}_rssi
+    dc_channels:
+      power:
+        name: ${name}_${hibattery_name}_pv_power
+      energy_today:
+        name: ${name}_${hibattery_name}_pv_energy_today
+      pv0:
+        power:
+          name: ${name}_${hibattery_name}_pv0_power
+      pv1:
+        power:
+          name: ${name}_${hibattery_name}_pv1_power
+      pv2:
+        power:
+          name: ${name}_${hibattery_name}_pv2_power
+      pv3:
+        power:
+          name: ${name}_${hibattery_name}_pv3_power
+    battery:
+      soc:
+        name: ${name}_${hibattery_name}_battery_soc
+      power:
+        name: ${name}_${hibattery_name}_battery_power
+      voltage:
+        name: ${name}_${hibattery_name}_battery_voltage
+      current:
+        name: ${name}_${hibattery_name}_battery_current
+      dc_power:
+        name: ${name}_${hibattery_name}_battery_dc_power
+      temperature:
+        name: ${name}_${hibattery_name}_battery_temperature
+      pack_count:
+        name: ${name}_${hibattery_name}_battery_pack_count
+      packs:
+        pack0:
+          soc:
+            name: ${name}_${hibattery_name}_pack0_soc
+          temperature:
+            name: ${name}_${hibattery_name}_pack0_temperature
+        pack1:
+          soc:
+            name: ${name}_${hibattery_name}_pack1_soc
+          temperature:
+            name: ${name}_${hibattery_name}_pack1_temperature
+        pack2:
+          soc:
+            name: ${name}_${hibattery_name}_pack2_soc
+          temperature:
+            name: ${name}_${hibattery_name}_pack2_temperature
+        pack3:
+          soc:
+            name: ${name}_${hibattery_name}_pack3_soc
+          temperature:
+            name: ${name}_${hibattery_name}_pack3_temperature
+    grid:
+      voltage:
+        name: ${name}_${hibattery_name}_grid_voltage
+      current:
+        name: ${name}_${hibattery_name}_grid_current
+      frequency:
+        name: ${name}_${hibattery_name}_grid_frequency
+      power:
+        name: ${name}_${hibattery_name}_grid_power
+      reactive_power:
+        name: ${name}_${hibattery_name}_grid_reactive_power
+      energy_in_today:
+        name: ${name}_${hibattery_name}_grid_energy_in_today
+      energy_out_today:   # daily counter of the battery itself, used for energy_yesterday below
+        name: ${name}_${hibattery_name}_energy_today
+        id: ${hibattery_name}_energy_today
+      energy_in_total:
+        name: ${name}_${hibattery_name}_grid_energy_in_total
+      energy_out_total:
+        name: ${name}_${hibattery_name}_grid_energy_out_total
+    eps:
+      voltage:
+        name: ${name}_${hibattery_name}_eps_voltage
+      current:
+        name: ${name}_${hibattery_name}_eps_current
+      frequency:
+        name: ${name}_${hibattery_name}_eps_frequency
+      power:
+        name: ${name}_${hibattery_name}_eps_power
+      reactive_power:
+        name: ${name}_${hibattery_name}_eps_reactive_power
+      energy_in_today:
+        name: ${name}_${hibattery_name}_eps_energy_in_today
+      energy_out_today:
+        name: ${name}_${hibattery_name}_eps_energy_out_today
+      energy_in_total:
+        name: ${name}_${hibattery_name}_eps_energy_in_total
+      energy_out_total:
+        name: ${name}_${hibattery_name}_eps_energy_out_total
+    inverter:
+      voltage:
+        name: ${name}_${hibattery_name}_inverter_voltage
+      current:
+        name: ${name}_${hibattery_name}_inverter_current
+      power:
+        name: ${name}_${hibattery_name}_inverter_power
+      reactive_power:
+        name: ${name}_${hibattery_name}_inverter_reactive_power
+      energy_in_today:
+        name: ${name}_${hibattery_name}_inverter_energy_in_today
+      energy_out_today:
+        name: ${name}_${hibattery_name}_inverter_energy_out_today
+      energy_in_total:
+        name: ${name}_${hibattery_name}_inverter_energy_in_total
+      energy_out_total:
+        name: ${name}_${hibattery_name}_inverter_energy_out_total
+    system:
+      soc:
+        name: ${name}_${hibattery_name}_system_soc
+      pv_power:
+        name: ${name}_${hibattery_name}_system_pv_power
+      pv2_power:
+        name: ${name}_${hibattery_name}_system_pv2_power
+      plug_power:
+        name: ${name}_${hibattery_name}_system_plug_power
+      battery_power:
+        name: ${name}_${hibattery_name}_system_battery_power
+      grid_power:
+        name: ${name}_${hibattery_name}_system_grid_power
+      load_power:
+        name: ${name}_${hibattery_name}_system_load_power
+      smart_plug_power:
+        name: ${name}_${hibattery_name}_system_smart_plug_power
+      eps_power:
+        name: ${name}_${hibattery_name}_system_eps_power
+      pv2_energy_today:
+        name: ${name}_${hibattery_name}_system_pv2_energy_today
+      charge_energy_today:
+        name: ${name}_${hibattery_name}_system_charge_energy_today
+      discharge_energy_today:
+        name: ${name}_${hibattery_name}_system_discharge_energy_today
+      plug_output_energy_today:
+        name: ${name}_${hibattery_name}_system_plug_output_energy_today
+      plug_input_energy_today:
+        name: ${name}_${hibattery_name}_system_plug_input_energy_today
+      eps_input_energy_today:
+        name: ${name}_${hibattery_name}_system_eps_input_energy_today
+      eps_output_energy_today:
+        name: ${name}_${hibattery_name}_system_eps_output_energy_today
+
+  - platform: template
+    name: ${name}_${hibattery_name}_energy_yesterday
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 2
+    icon: mdi:counter
+    lambda: |-
+      return id(${hibattery_name}_energy_yesterday_global);
+
+binary_sensor:
+  - platform: hibattery
+    hibattery_id: ${hibattery_id}
+    online:
+      name: ${name}_${hibattery_name}_online
+    client_connected:
+      name: ${name}_${hibattery_name}_client_connected
+    heating:
+      name: ${name}_${hibattery_name}_heating
+    system_heating:
+      name: ${name}_${hibattery_name}_system_heating
+    power_control_active:
+      name: ${name}_${hibattery_name}_power_control_active
+
+text_sensor:
+  - platform: hibattery
+    hibattery_id: ${hibattery_id}
+    battery_status:
+      name: ${name}_${hibattery_name}_battery_status
+    ems_mode:
+      name: ${name}_${hibattery_name}_ems_mode
+    tou_result:
+      name: ${name}_${hibattery_name}_tou_result
+    tou_plan_readback:
+      name: ${name}_${hibattery_name}_tou_plan_readback
+
+number:
+  - platform: hibattery
+    hibattery_id: ${hibattery_id}
+    power_setpoint:
+      name: ${name}_${hibattery_name}_power_setpoint
+    max_output_power:
+      name: ${name}_${hibattery_name}_max_output_power
+
+select:
+  - platform: hibattery
+    hibattery_id: ${hibattery_id}
+    ems_mode:
+      name: ${name}_${hibattery_name}_ems_mode
+
+button:
+  - platform: hibattery
+    hibattery_id: ${hibattery_id}
+    reboot:
+      name: ${name}_${hibattery_name}_reboot
+    release_control:
+      name: ${name}_${hibattery_name}_release_control
+    read_tou_plan:
+      name: ${name}_${hibattery_name}_read_tou_plan
+
+# For control loops (PID, zero injection ...): float outputs 0.0 .. 1.0 (1.0 = full power)
+output:
+  - platform: hibattery
+    hibattery_id: ${hibattery_id}
+    discharge_power:
+      id: ${hibattery_name}_discharge_power
+    charge_power:
+      id: ${hibattery_name}_charge_power
+    max_output_power:
+      id: ${hibattery_name}_max_output_power
