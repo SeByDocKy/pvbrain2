@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks what `esphome config` does not: remote packages only, package variables, UART sharing,
-baud rates, Modbus addresses, required secrets.
+baud rates, Modbus addresses, UART preferences, required secrets.
 Usage: check.py pvbrain2.yaml [path/to/pvbrain2-repo]
 Without a repository folder, the packages cited by the file are downloaded from raw.githubusercontent.com,
 or, if that host cannot be reached, taken from a temporary git clone made from github.com.
@@ -151,7 +151,7 @@ for path, v in entries:
     if 'modbus_id' in v:
         buses[v['modbus_id']] = uart
 
-addresses = {}
+addresses, wiring = {}, {}
 for path, v in entries:
     bus = next((val for k, val in v.items() if k.endswith('_modbus_id')), None)
     address = next((val for k, val in v.items() if k.endswith(('_modbus_address', 'powermeter_address'))), None)
@@ -165,6 +165,7 @@ for path, v in entries:
     uart = buses.get(bus) if bus is not None else uart_of(v)
     if uart is None or 'modbus_id' in v:
         continue
+    wiring[path] = str(uart)
     if 'baud' not in spec:
         warnings.append(f'{path}: baud rate unknown ({spec.get("source", "not in serial.yaml")}), not checked')
         continue
@@ -178,6 +179,20 @@ for path, v in entries:
         report.append(f'{path}: {key} is {subs[key]}, expected {spec["baud"]} ({detail})')
     elif spec['status'] == 'to_confirm':
         warnings.append(f'{path}: {spec["baud"]} baud to confirm ({spec["source"]})')
+
+# UART preferences (see "UART assignment" in SKILL.md).
+for path, uart in wiring.items():
+    physical = uart.startswith('uart_esp_')
+    if '/teleinfo/' in path:
+        if not physical:
+            errors.append(f'{path}: teleinfo does not work on a WK2168 channel, use a physical UART (uart_esp_0)')
+    elif physical and 'rylr998' not in path:
+        warnings.append(f'{path}: on {uart}, a WK2168 channel is preferred')
+for channel, label, folders in ((0, 'Deye or Voltronic/Axpert', ('/inverter/deye/', '/inverter/voltronic/')),
+                                (3, 'SRNE', ('/solar_charger/srne/',))):
+    used = [uart for path, uart in wiring.items() if any(f in path for f in folders)]
+    if used and f'uart_${{uart_hub_bus}}_{channel}' not in used:
+        warnings.append(f'{label}: preferred on WK2168 channel {channel}, found on {", ".join(sorted(set(used)))}')
 
 for w in warnings:
     print('WARNING', w)

@@ -33,12 +33,27 @@ No clone is needed: ESPHome downloads the remote packages itself. Use the local 
 - `.claude/skills/pvbrain2-config/references/serial.yaml`: baud rate of each serial device, with its status.
 - `pvbrain2.yaml`: header to copy (substitutions, `esphome:` to `wifi:`).
 
+## UART assignment
+Preferences, for a new file. If the user gives their own file or wiring, keep it and only mention what differs.
+- Prefer the WK2168 channels, `uart_${uart_hub_bus}_N` (N = 0..7; 8..11 only with the addon board), over the 3 physical
+  ESP32 UARTs (`uart_esp_0..2`).
+- Teleinfo / Linky: use a physical UART, for now it does not work on the WK2168. Default `uart_esp_0`
+  (baud rate in `uart_esp0_baudrate`).
+- LoRa RYLR998: the repository example uses a physical UART, `uart_esp_1`; keep it.
+- Another physical UART is acceptable only for a known exception or when no WK2168 channel is left; say why.
+- Place these first, so that other devices do not take their channel:
+  - Deye or Voltronic / Axpert inverter: channel 0 (`uart_${uart_hub_bus}_0`). With both, ask which one gets it.
+  - SRNE solar charger: channel 3 (`uart_${uart_hub_bus}_3`).
+  The board has RJ45 sockets wired to channels 0, 3 and 7: on 0 (Deye) and 3 (SRNE) the inverter or charger cable plugs
+  straight into the board. Say so in the wiring table. (RJ45 is only the connector here, not an Ethernet network.)
+- For a Modbus device, these rules apply to the UART of its bus (`modbus_uart_id`).
+
 ## Steps
 1. Read the files above.
 2. Map each device the user names to an entry of the catalogue. If the user gives their own pvbrain2.yaml, keep its names, addresses and wiring, and change only what they ask.
    A device missing from the catalogue may be newer than it: look in the repository, and say that the catalogue does not cover it.
 3. If a name matches several entries (single/three phase, BMS polled or sniffed, cell count), ask one short question.
-4. Give each serial device its own UART channel (`uart_${uart_hub_bus}_N`, N = 0..7). Modbus devices may share a bus only with the same baud rate and distinct addresses.
+4. Give each serial device its own UART channel, following "UART assignment" above. Modbus devices may share a bus only with the same baud rate and distinct addresses.
 5. Set each `uartN_baudrate` substitution to the baud rate of the device on channel N, as listed in `serial.yaml`. The repository defaults do NOT match every device.
    - `adjustable`: factory default; ask whether the user changed it on the device.
    - `to_confirm` or no `baud`: do not present a value as certain; list it as "to check".
