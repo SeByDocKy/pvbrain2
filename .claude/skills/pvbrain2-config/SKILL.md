@@ -26,16 +26,34 @@ description: Generates the ESPHome file pvbrain2.yaml of the PVbrain2 project fr
 - Leave relays, ATS, solar router and charge/discharge actions out unless the user asks for them, and then explain what they switch.
 - Never invent a Modbus address, IP address or serial number: ask, or write the default and list it as "to check".
 
+## Files to read
+No clone is needed: ESPHome downloads the remote packages itself. Use the local file if you have it, otherwise read it from
+`https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/<path>`:
+- `.claude/skills/pvbrain2-config/references/catalogue.yaml`: packages, variables, example values, secrets.
+- `.claude/skills/pvbrain2-config/references/serial.yaml`: baud rate of each serial device, with its status.
+- `pvbrain2.yaml`: header to copy (substitutions, `esphome:` to `wifi:`).
+
 ## Steps
-1. Clone https://github.com/SeByDocKy/pvbrain2 and read `pvbrain2.yaml` (header, substitutions, `esphome:` to `wifi:`).
-2. Refresh the catalogue: `python scripts/build_catalogue.py <repo> [user's pvbrain2.yaml]`. Map each device the user names to an entry of `references/catalogue.yaml` (variables, example values, secrets, baud rate and its status). If the user gives their own pvbrain2.yaml, keep its names, addresses and wiring, and change only what they ask.
+1. Read the files above.
+2. Map each device the user names to an entry of the catalogue. If the user gives their own pvbrain2.yaml, keep its names, addresses and wiring, and change only what they ask.
+   A device missing from the catalogue may be newer than it: look in the repository, and say that the catalogue does not cover it.
 3. If a name matches several entries (single/three phase, BMS polled or sniffed, cell count), ask one short question.
 4. Give each serial device its own UART channel (`uart_${uart_hub_bus}_N`, N = 0..7). Modbus devices may share a bus only with the same baud rate and distinct addresses.
-5. Set each `uartN_baudrate` substitution to the baud rate of the device on channel N, as listed in `references/serial.yaml`. The repository defaults do NOT match every device.
+5. Set each `uartN_baudrate` substitution to the baud rate of the device on channel N, as listed in `serial.yaml`. The repository defaults do NOT match every device.
    - `adjustable`: factory default; ask whether the user changed it on the device.
    - `to_confirm` or no `baud`: do not present a value as certain; list it as "to check".
-   - A new serial package needs an entry in `serial.yaml`, with its source.
 6. Write `pvbrain2.yaml`: header copied from the repository, then the packages (`device_base` first).
    List every secret the chosen packages need.
-7. Run `python scripts/check.py pvbrain2.yaml <repo>`, then `esphome config pvbrain2.yaml` with a dummy `secrets.yaml`. Fix and repeat until both pass.
-8. Answer with the file, a wiring table (device, UART channel, baud rate, address), the points to check, and what was not verified (no compilation, no test on hardware).
+7. Verify, if you can run code and reach GitHub: `python scripts/check.py pvbrain2.yaml` (it downloads the cited packages;
+   add a repository folder as second argument to check a local copy). Then `esphome config pvbrain2.yaml` with a dummy
+   `secrets.yaml`, if ESPHome is available. Fix and repeat until they pass.
+   Without the skill folder, first download `scripts/check.py`, `scripts/common.py` and `references/serial.yaml`, keeping
+   this layout. Exit code 2 means nothing was verified.
+8. Answer with the file, a wiring table (device, UART channel, baud rate, address), the points to check, and what was not
+   verified (checks not run, no compilation, no test on hardware).
+
+## Maintenance (repository maintainers only)
+Not part of generating a file. After adding or changing a package:
+1. For a serial device, add or update its entry in `references/serial.yaml`, with its source.
+2. Run `python scripts/build_catalogue.py <repo> [pvbrain2.yaml with more examples]` and commit `references/catalogue.yaml`.
+   The second argument only adds example values; without it, examples from an earlier run with it are dropped.

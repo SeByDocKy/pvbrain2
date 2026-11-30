@@ -1,14 +1,48 @@
 #!/usr/bin/env python3
 """Checks what `esphome config` does not: remote packages only, package variables, UART sharing,
 baud rates, Modbus addresses, required secrets.
-Usage: check.py pvbrain2.yaml path/to/pvbrain2-repo"""
+Usage: check.py pvbrain2.yaml [path/to/pvbrain2-repo]
+Without a repository folder, the packages cited by the file are downloaded from GitHub.
+Exit code: 0 = no error, 1 = errors found, 2 = not verified (download failed)."""
 import pathlib
 import re
 import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 
 import yaml
 
-from common import package_info
+from common import code, includes, package_info
+
+RAW = 'https://raw.githubusercontent.com/SeByDocKy/pvbrain2'
+
+
+def download(ref, path, root):
+    """Fetch a package and the files it includes into root. A missing file is left missing."""
+    target = (root / path).resolve()
+    if root not in target.parents or target.exists():
+        return
+    rel = target.relative_to(root).as_posix()
+    try:
+        with urllib.request.urlopen(f'{RAW}/{urllib.parse.quote(ref)}/{urllib.parse.quote(rel)}', timeout=30) as reply:
+            data = reply.read()
+    except urllib.error.HTTPError as err:
+        if err.code == 404:
+            return
+        not_verified(f'{rel}: HTTP {err.code}')
+    except OSError as err:
+        not_verified(f'{rel}: {err}')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    for name in includes(code(target)):
+        download(ref, (target.parent / name).resolve().relative_to(root).as_posix(), root)
+
+
+def not_verified(reason):
+    print(f'NOT VERIFIED: cannot download from GitHub ({reason})')
+    sys.exit(2)
 
 
 class Loader(yaml.SafeLoader):
@@ -19,10 +53,11 @@ Loader.add_multi_constructor('!', lambda loader, suffix, node: f'!{suffix}')
 
 config = pathlib.Path(sys.argv[1])
 conf = yaml.load(config.read_text(encoding='utf-8'), Loader)
-repo = pathlib.Path(sys.argv[2]).resolve()
+local = pathlib.Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
+cache = None if local else tempfile.TemporaryDirectory()
 serial = yaml.safe_load((pathlib.Path(__file__).parent.parent / 'references/serial.yaml').read_text())
 subs = conf.get('substitutions', {})
-errors, warnings, entries = [], [], []
+errors, warnings, entries, refs = [], [], [], {}
 
 for key, pkg in conf.get('packages', {}).items():
     if not isinstance(pkg, dict) or 'files' not in pkg:
@@ -31,8 +66,20 @@ for key, pkg in conf.get('packages', {}).items():
     for item in pkg['files']:
         item = {'path': item} if isinstance(item, str) else item
         entries.append((item['path'], item.get('vars') or {}))
+        refs[item['path']] = str(pkg.get('ref', 'main'))
 
-infos = {path: package_info(repo / path) for path, _ in entries if (repo / path).exists()}
+
+def source(path):
+    """Local file of a package, downloaded first when no repository folder was given."""
+    if local:
+        return local / path
+    root = pathlib.Path(cache.name).resolve() / re.sub(r'\W', '_', refs[path])
+    download(refs[path], path, root)
+    return root / path
+
+
+files = {path: source(path) for path, _ in entries}
+infos = {path: package_info(file) for path, file in files.items() if file.exists()}
 shared = set(subs)
 for info in infos.values():
     shared |= info[1]
