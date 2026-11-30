@@ -1,13 +1,14 @@
 # Hoymiles HiBattery 4020 X over local MQTT (the battery is a client of the broker running on the ESP32).
 # Not validated on real hardware yet: keep log_traffic on for the first connection and compare the readings with the
 # S-Miles app before driving the battery.
-# The mqtt_broker is declared in your own YAML, so that several batteries can share it. Your YAML also needs a time
-# source with id my_time (energy_yesterday).
+# The package declares the mqtt_broker (port 1883, id <hibattery_id>_broker): give the IP of the ESP32 to the battery.
+# One battery per node: this package cannot be included twice.
+# Your YAML needs a time source with id my_time (energy_yesterday).
 # Time-of-use plans are specific to each installation: add `hibattery: tou_plans:`, `select: tou_plan` and
 # `button: send_tou_plan` in your own YAML, see components/hibattery/test_hibattery.yaml.
-# Package vars: hibattery_name, hibattery_id, hibattery_broker_id (id of the mqtt_broker), hibattery_device_id
-# (MSA-... identifier of the MQTT topics), hibattery_setpoint_refresh (1s..50s), hibattery_offline_timeout,
-# hibattery_max_power (W). my_hours / my_minute / my_second: substitutions giving the time of the daily snapshot.
+# Package vars: hibattery_name, hibattery_id, hibattery_device_id (MSA-... identifier of the MQTT topics),
+# hibattery_setpoint_refresh (1s..50s), hibattery_offline_timeout, hibattery_max_power (W).
+# my_hours / my_minute / my_second: substitutions giving the time of the daily snapshot.
 
 external_components:
   - source: github://SeByDocKy/myESPhome
@@ -32,9 +33,17 @@ time:
               if (id(${hibattery_name}_energy_today).has_state() && !std::isnan(id(${hibattery_name}_energy_today).state))
                 id(${hibattery_name}_energy_yesterday_global) = id(${hibattery_name}_energy_today).state;
 
+mqtt_broker:
+  id: ${hibattery_id}_broker
+  port: 1883
+  # username: hibattery          # optional; without credentials any client is accepted
+  # password: secret
+  max_clients: 4
+  log_traffic: true               # see what the battery sends on first connection
+
 hibattery:
   id: ${hibattery_id}
-  mqtt_broker_id: ${hibattery_broker_id}
+  mqtt_broker_id: ${hibattery_id}_broker
   device_id: ${hibattery_device_id}
   setpoint_refresh: ${hibattery_setpoint_refresh}
   offline_timeout: ${hibattery_offline_timeout}
