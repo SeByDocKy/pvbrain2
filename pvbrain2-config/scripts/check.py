@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Checks what `esphome config` does not: remote packages only, package variables, UART sharing,
+baud rates, Modbus addresses, required secrets.
+Usage: check.py pvbrain2.yaml path/to/pvbrain2-repo"""
+import pathlib
+import re
+import sys
+
+import yaml
+
+from common import package_info
+
+
+class Loader(yaml.SafeLoader):
+    pass
+
+
+Loader.add_multi_constructor('!', lambda loader, suffix, node: f'!{suffix}')
+
+config = pathlib.Path(sys.argv[1])
+conf = yaml.load(config.read_text(encoding='utf-8'), Loader)
+repo = pathlib.Path(sys.argv[2]).resolve()
+catalogue = yaml.safe_load((pathlib.Path(__file__).parent.parent / 'references/catalogue.yaml').read_text())
+subs = conf.get('substitutions', {})
+errors, warnings, entries = [], [], []
+
+for key, pkg in conf.get('packages', {}).items():
+    if not isinstance(pkg, dict) or 'files' not in pkg:
+        errors.append(f'package {key}: local or unsupported form, use url / ref / refresh / files')
+        continue
+    for item in pkg['files']:
+        item = {'path': item} if isinstance(item, str) else item
+        entries.append((item['path'], item.get('vars') or {}))
+
+infos = {path: package_info(repo / path) for path, _ in entries if (repo / path).exists()}
+shared = set(subs)
+for info in infos.values():
+    shared |= info[1]
+
+secrets = set()
+for path, given in entries:
+    if path not in infos:
+        errors.append(f'{path}: file does not exist in the repository')
+        continue
+    used, _, needed, _ = infos[path]
+    secrets |= needed
+    for v in sorted(used - shared - set(given)):
+        errors.append(f'{path}: variable {v} is missing')
+    for v in sorted(set(given) - used):
+        warnings.append(f'{path}: variable {v} is not used by this package')
+
+secrets_file = config.parent / 'secrets.yaml'
+if secrets_file.exists():
+    known = set(yaml.load(secrets_file.read_text(encoding='utf-8'), Loader) or {})
+    errors += [f'secrets.yaml: {s} is missing' for s in sorted(secrets - known)]
+elif secrets:
+    warnings.append('secrets needed by the packages: ' + ', '.join(sorted(secrets)))
+
+
+def uart_key(uart_id):
+    """Substitution that sets the baud rate of a UART id."""
+    m = re.fullmatch(r'uart_\$\{uart_hub_bus\}_(\d+)', str(uart_id))
+    if m:
+        return f'uart{m[1]}_baudrate'
+    m = re.fullmatch(r'uart_esp_(\d)', str(uart_id))
+    return f'uart_esp{m[1]}_baudrate' if m else None
+
+
+def uart_of(variables):
+    return next((v for k, v in variables.items() if k.endswith(('uart_id', 'uartid'))), None)
+
+
+owners, buses = {}, {}
+for path, v in entries:
+    uart = uart_of(v)
+    if uart is not None:
+        owner = v.get('modbus_id') or path
+        if uart in owners:
+            errors.append(f'{uart} is used twice: {owners[uart]} and {owner}')
+        owners[uart] = owner
+    if 'modbus_id' in v:
+        buses[v['modbus_id']] = uart
+
+addresses = {}
+for path, v in entries:
+    bus = next((val for k, val in v.items() if k.endswith('_modbus_id')), None)
+    address = next((val for k, val in v.items() if k.endswith(('_modbus_address', 'powermeter_address'))), None)
+    if bus is not None:
+        if bus not in buses:
+            errors.append(f'{path}: modbus bus {bus} is not declared')
+        if address is not None and (bus, address) in addresses:
+            errors.append(f'{path}: address {address} on {bus} already used by {addresses[bus, address]}')
+        addresses[bus, address] = path
+    spec = catalogue.get(path, {})
+    uart = buses.get(bus) if bus is not None else uart_of(v)
+    if uart is None or 'modbus_id' in v:
+        continue
+    if 'baud' not in spec:
+        warnings.append(f'{path}: no baud rate in the catalogue, not checked')
+        continue
+    key = uart_key(uart)
+    if key is None or key not in subs:
+        warnings.append(f'{path}: baud rate of {uart} not found, not checked')
+    elif str(subs[key]) != str(spec['baud']):
+        errors.append(f'{path}: {key} is {subs[key]}, device needs {spec["baud"]} ({spec["baud_source"]})')
+
+for w in warnings:
+    print('WARNING', w)
+for e in errors:
+    print('ERROR', e)
+print(f'{len(entries)} packages, {len(errors)} error(s), {len(warnings)} warning(s)')
+sys.exit(1 if errors else 0)
