@@ -2,10 +2,12 @@
 """Checks what `esphome config` does not: remote packages only, package variables, UART sharing,
 baud rates, Modbus addresses, required secrets.
 Usage: check.py pvbrain2.yaml [path/to/pvbrain2-repo]
-Without a repository folder, the packages cited by the file are downloaded from GitHub.
+Without a repository folder, the packages cited by the file are downloaded from raw.githubusercontent.com,
+or, if that host cannot be reached, taken from a temporary git clone made from github.com.
 Exit code: 0 = no error, 1 = errors found, 2 = not verified (download failed)."""
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 import urllib.error
@@ -17,6 +19,7 @@ import yaml
 from common import code, includes, package_info
 
 RAW = 'https://raw.githubusercontent.com/SeByDocKy/pvbrain2'
+GIT = 'https://github.com/SeByDocKy/pvbrain2'
 
 
 def download(ref, path, root):
@@ -31,13 +34,22 @@ def download(ref, path, root):
     except urllib.error.HTTPError as err:
         if err.code == 404:
             return
-        not_verified(f'{rel}: HTTP {err.code}')
-    except OSError as err:
-        not_verified(f'{rel}: {err}')
+        raise
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
     for name in includes(code(target)):
         download(ref, (target.parent / name).resolve().relative_to(root).as_posix(), root)
+
+
+def clone(ref, target):
+    """Shallow clone of one branch or tag, for sandboxes that only reach github.com."""
+    try:
+        subprocess.run(['git', 'clone', '--quiet', '--depth', '1', f'--branch={ref}', GIT, str(target)],
+                       check=True, capture_output=True, text=True, timeout=600)
+    except subprocess.CalledProcessError as err:
+        not_verified(' '.join(err.stderr.split()))
+    except (OSError, subprocess.TimeoutExpired) as err:
+        not_verified(str(err))
 
 
 def not_verified(reason):
@@ -55,6 +67,7 @@ config = pathlib.Path(sys.argv[1])
 conf = yaml.load(config.read_text(encoding='utf-8'), Loader)
 local = pathlib.Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
 cache = None if local else tempfile.TemporaryDirectory()
+clones = {}
 serial = yaml.safe_load((pathlib.Path(__file__).parent.parent / 'references/serial.yaml').read_text())
 subs = conf.get('substitutions', {})
 errors, warnings, entries, refs = [], [], [], {}
@@ -73,9 +86,19 @@ def source(path):
     """Local file of a package, downloaded first when no repository folder was given."""
     if local:
         return local / path
-    root = pathlib.Path(cache.name).resolve() / re.sub(r'\W', '_', refs[path])
-    download(refs[path], path, root)
-    return root / path
+    ref = refs[path]
+    base = pathlib.Path(cache.name).resolve()
+    safe = re.sub(r'\W', '_', ref)
+    if ref not in clones:
+        root = base / f'raw_{safe}'
+        try:
+            download(ref, path, root)
+            return root / path
+        except OSError as err:
+            print(f'raw.githubusercontent.com unreachable ({err}), cloning {ref} from github.com')
+            clones[ref] = base / f'git_{safe}'
+            clone(ref, clones[ref])
+    return clones[ref] / path
 
 
 files = {path: source(path) for path, _ in entries}

@@ -1,6 +1,6 @@
 ---
 name: pvbrain2-config
-description: Generates the ESPHome file pvbrain2.yaml of the PVbrain2 project from a description of a solar installation (inverter, BMS, shunt, meters, relays). Use when someone asks to create or modify pvbrain2.yaml.
+description: Generates the ESPHome file pvbrain2.yaml of the PVbrain2 project from a solar installation (inverter, BMS, shunt, meters, relays). Use to create or modify pvbrain2.yaml.
 ---
 
 # Generate pvbrain2.yaml
@@ -44,11 +44,11 @@ No clone is needed: ESPHome downloads the remote packages itself. Use the local 
    - `to_confirm` or no `baud`: do not present a value as certain; list it as "to check".
 6. Write `pvbrain2.yaml`: header copied from the repository, then the packages (`device_base` first).
    List every secret the chosen packages need.
-7. Verify, if you can run code and reach GitHub: `python scripts/check.py pvbrain2.yaml` (it downloads the cited packages;
+7. Verify, if you can run code and reach GitHub: `python scripts/check.py pvbrain2.yaml` (it fetches the cited packages itself;
    add a repository folder as second argument to check a local copy). Then `esphome config pvbrain2.yaml` with a dummy
    `secrets.yaml`, if ESPHome is available. Fix and repeat until they pass.
-   Without the skill folder, first download `scripts/check.py`, `scripts/common.py` and `references/serial.yaml`, keeping
-   this layout. Exit code 2 means nothing was verified.
+   Without the skill folder, get it with `git clone --depth 1 https://github.com/SeByDocKy/pvbrain2` and run
+   `.claude/skills/pvbrain2-config/scripts/check.py`. Exit code 2 means nothing was verified.
 8. Answer with the file, a wiring table (device, UART channel, baud rate, address), the points to check, and what was not
    verified (checks not run, no compilation, no test on hardware).
 
