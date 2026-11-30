@@ -397,6 +397,9 @@ pvbrain2/addons/teleinfo/historique.yaml:
   - linky_uartid
   - linky_update_interval
   bus: uart
+  baud: 1200
+  frame: 7E1
+  status: required
 pvbrain2/addons/teleinfo/standard.yaml:
   vars:
   - linky_name
@@ -407,6 +410,9 @@ pvbrain2/addons/teleinfo/standard.yaml:
     linky_name: myteleinfo
     linky_uartid: uart_esp_0
     linky_update_interval: 5s
+  baud: 9600
+  frame: 7E1
+  status: required
 pvbrain2/addons/uart_extender_addon/device_wk2168_addon_spi.yaml:
   vars:
   - uart10_baudrate
@@ -556,6 +562,9 @@ pvbrain2/bms/ant/device_antbms.yaml:
     bms_rx_timeout: 50ms
     bms_password: '12345678'
     bms_supports_new_commands: 'true'
+  baud: 19200
+  frame: 8N1
+  status: required
 pvbrain2/bms/ant/device_antbms_old.yaml:
   vars:
   - bms_name
@@ -570,6 +579,9 @@ pvbrain2/bms/ant/device_antbms_old.yaml:
     bms_update_interval: 10s
     bms_rx_timeout: 50ms
     bms_password: '12345678'
+  baud: 19200
+  frame: 8N1
+  status: required
 pvbrain2/bms/daly/device_daly_hkms_bms.yaml:
   vars:
   - bms_modbus_address
@@ -584,6 +596,8 @@ pvbrain2/bms/daly/device_daly_hkms_bms.yaml:
     bms_modbus_address: '1'
     bms_update_interval: 5s
     bms_template_update: 5s
+  baud: 9600
+  status: documented
 pvbrain2/bms/jikong/device_JK-PB_RS485_entities.yaml:
   vars:
   - bms_address
@@ -607,6 +621,8 @@ pvbrain2/bms/jikong/device_JK-PB_RS485_sniffer.yaml:
     sniffer_name: sniffer1
     sniffer_protocol: JK02_32S
     sniffer_uart_id: uart_${uart_hub_bus}_3
+  baud: 115200
+  status: to_confirm
 pvbrain2/bms/jikong/device_jkbms.yaml:
   vars:
   - bms_name
@@ -620,7 +636,7 @@ pvbrain2/bms/jikong/device_jkbms.yaml:
     bms_template_update: 2800ms
     bms_text_update: 5s
   baud: 115200
-  baud_source: active installation
+  status: documented
 pvbrain2/bms/jikong/device_jkpb1732.yaml:
   vars:
   - bms_name
@@ -641,7 +657,7 @@ pvbrain2/bms/jikong/device_jkpbbms.yaml:
     bms_template_update: 5s
     bms_text_update: 60s
   baud: 115200
-  baud_source: repository comment
+  status: documented
 pvbrain2/bms/pace/device_pacebms.yaml:
   vars:
   - bms_modbus_address
@@ -656,6 +672,8 @@ pvbrain2/bms/pace/device_pacebms.yaml:
     bms_modbus_address: '1'
     bms_update_interval: 1s
     bms_modbus_throttle: 100ms
+  baud: 19200
+  status: to_confirm
 pvbrain2/bms/pylontech/device_pylontech.yaml:
   vars:
   - pylon_name
@@ -668,6 +686,9 @@ pvbrain2/bms/pylontech/device_pylontech.yaml:
     pylon_name: pylontech
     pylon_number: '1'
     pylon_update_interval: 5s
+  baud: 115200
+  frame: 8N1
+  status: required
 pvbrain2/bms/seplos/device_seplosbms.yaml:
   vars:
   - bms_modbus_address
@@ -684,6 +705,8 @@ pvbrain2/bms/seplos/device_seplosbms.yaml:
     bms_protocol: '0x20'
     bms_update_interval: 5s
     bms_rx_timeout: 150ms
+  baud: 9600
+  status: documented
 pvbrain2/bms/seplos/device_seplosbmsv3.yaml:
   vars:
   - bms_modbus_address
@@ -698,6 +721,8 @@ pvbrain2/bms/seplos/device_seplosbmsv3.yaml:
     bms_modbus_address: '0'
     bms_update_interval: 1s
     bms_modbus_throttle: 200ms
+  baud: 19200
+  status: documented
 pvbrain2/dimmer/ac_dimmer/device_lsa_gp8403.yaml:
   vars:
   - lsa_gp8403_channel
@@ -800,7 +825,7 @@ pvbrain2/environmental/pyranometer/infwin/device_pyr20.yaml:
     environnemental_modbus_address: '3'
     environnemental_update_interval: 3s
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/environmental/rtttl/device_rtttl_buzzer.yaml:
   vars:
   - buzzer_pin
@@ -825,7 +850,7 @@ pvbrain2/evse/etek/device_ekepc2.yaml:
     evse_template_update: 2s
     evse_startup_minimum_current: '5'
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/inverter/EASUN/device_smg2.yaml:
   vars:
   - inverter_modbus_address
@@ -838,6 +863,8 @@ pvbrain2/inverter/EASUN/device_smg2.yaml:
     inverter_modbus_id: modbus_9600_id
     inverter_modbus_address: '1'
     inverter_update_interval: 1s
+  baud: 9600
+  status: to_confirm
 pvbrain2/inverter/deye/device_deye.yaml:
   vars:
   - inverter_factor
@@ -855,7 +882,7 @@ pvbrain2/inverter/deye/device_deye.yaml:
     inverter_template_update: 2s
     inverter_factor: '1'
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/inverter/deye/device_deye_advanced.yaml:
   vars:
   - inverter_factor
@@ -877,7 +904,7 @@ pvbrain2/inverter/deye/device_deye_lv_mono.yaml:
     inverter_update_interval_slow: 10s
     inverter_factor: auto
   baud: 9600
-  baud_source: repository comment
+  status: documented
 pvbrain2/inverter/deye/device_deye_lv_tri.yaml:
   vars:
   - inverter_modbus_address
@@ -893,7 +920,7 @@ pvbrain2/inverter/deye/device_deye_lv_tri.yaml:
     inverter_update_interval_fast: 2s
     inverter_update_interval_slow: 10s
   baud: 9600
-  baud_source: repository comment
+  status: documented
 pvbrain2/inverter/deye/device_deye_tri.yaml:
   vars:
   - inverter_factor
@@ -903,6 +930,8 @@ pvbrain2/inverter/deye/device_deye_tri.yaml:
   - inverter_template_update
   - inverter_update_interval
   bus: modbus
+  baud: 9600
+  status: to_confirm
 pvbrain2/inverter/growatt/device_growatt.yaml:
   vars:
   - inverter_modbus_address
@@ -913,6 +942,8 @@ pvbrain2/inverter/growatt/device_growatt.yaml:
     inverter_name: growatt
     inverter_modbus_id: modbus_9600_1
     inverter_modbus_address: '5'
+  baud: 9600
+  status: to_confirm
 pvbrain2/inverter/growatt/device_growatt_spf.yaml:
   vars:
   - inverter_modbus_address
@@ -925,6 +956,8 @@ pvbrain2/inverter/growatt/device_growatt_spf.yaml:
     inverter_modbus_id: modbus_9600_id
     inverter_modbus_address: '5'
     inverter_update_interval: 1s
+  baud: 9600
+  status: documented
 pvbrain2/inverter/sofar/device_sofar.yaml:
   vars:
   - inverter_balance_loop_delay
@@ -941,6 +974,8 @@ pvbrain2/inverter/sofar/device_sofar.yaml:
     inverter_update_interval: 1s
     inverter_max_power: '3000'
     inverter_balance_loop_delay: 5s
+  baud: 9600
+  status: to_confirm
 pvbrain2/inverter/sofar/device_sofar_G3.yaml:
   vars:
   - inverter_modbus_address
@@ -948,6 +983,7 @@ pvbrain2/inverter/sofar/device_sofar_G3.yaml:
   - inverter_name
   - inverter_update_interval
   bus: modbus
+  status: to_confirm
 pvbrain2/inverter/sofar/device_sofar_KTLG3.yaml:
   vars:
   - inverter_modbus_address
@@ -963,7 +999,7 @@ pvbrain2/inverter/sofar/device_sofar_KTLG3.yaml:
     inverter_update_interval: 3s
     inverter_template_update: 3s
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/inverter/solax/device_solax_x1ac.yaml:
   vars:
   - inverter_modbus_address
@@ -976,6 +1012,7 @@ pvbrain2/inverter/solax/device_solax_x1ac.yaml:
     inverter_modbus_id: modbus_115200_1
     inverter_modbus_address: '10'
     inverter_update_interval: 3s
+  status: to_confirm
 pvbrain2/inverter/victron/device_multirs.yaml:
   vars:
   - inverter_name
@@ -988,6 +1025,9 @@ pvbrain2/inverter/victron/device_multirs.yaml:
     inverter_name: multirs
     inverter_throttle: 5s
     inverter_template_update: 5s
+  baud: 19200
+  frame: 8N1
+  status: required
 pvbrain2/inverter/voltronic/device_axpert_max.yaml:
   vars:
   - inverter_name
@@ -1003,7 +1043,7 @@ pvbrain2/inverter/voltronic/device_axpert_max.yaml:
     inverter_template_update: 2s
     inverter_text_update: 4s
   baud: 2400
-  baud_source: repository comment
+  status: documented
 pvbrain2/inverter/voltronic/device_axpert_max_new.yaml:
   vars:
   - inverter_name
@@ -1012,6 +1052,8 @@ pvbrain2/inverter/voltronic/device_axpert_max_new.yaml:
   - inverter_uart_id
   - inverter_update_interval
   bus: uart
+  baud: 2400
+  status: documented
 pvbrain2/lora/reyax/device_rylr998.yaml:
   vars:
   - rylr998_address
@@ -1037,7 +1079,7 @@ pvbrain2/lora/reyax/device_rylr998.yaml:
     rylr998_controller: lora_router
     rylr998_remote_id: power
   baud: 115200
-  baud_source: active installation
+  status: documented
 pvbrain2/lora/reyax/device_rylr998_basic.yaml:
   vars:
   - rylr998_address
@@ -1051,6 +1093,8 @@ pvbrain2/lora/reyax/device_rylr998_basic.yaml:
   secrets:
   - encryption_key
   bus: uart
+  baud: 115200
+  status: documented
 pvbrain2/microinverter/deye/device_deyemi-2t.yaml:
   vars:
   - deyemi_id
@@ -1172,7 +1216,7 @@ pvbrain2/miscellaneous/ac_leakage/HD-T101/device_hd_t101.yaml:
     ac_current_leakage_modbus_address: '6'
     ac_current_leakage_update_interval: 5s
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/miscellaneous/pvoutput/device_pvoutput.yaml:
   vars:
   - pvoutput_apikey
@@ -1224,6 +1268,7 @@ pvbrain2/powermeter/ac/eastron/device_sdm.yaml:
     powermeter_modbus_id: modbus_115200_1
     powermeter_update_interval: 2s
     powermeter_template_update: 2s
+  status: to_confirm
 pvbrain2/powermeter/ac/jsy/device_jsy1039.yaml:
   vars:
   - powermeter_address
@@ -1237,6 +1282,9 @@ pvbrain2/powermeter/ac/jsy/device_jsy1039.yaml:
     powermeter_modbus_id: modbus_9600_id
     powermeter_update_interval: 2s
     powermeter_template_update: 2s
+  baud: 9600
+  frame: 8N1
+  status: adjustable
 pvbrain2/powermeter/ac/jsy/device_jsy193.yaml:
   vars:
   - powermeter_modbus_address
@@ -1256,7 +1304,8 @@ pvbrain2/powermeter/ac/jsy/device_jsy193.yaml:
     powermeter_update_interval: 2s
     powermeter_template_update: 2s
   baud: 9600
-  baud_source: active installation
+  frame: 8N1
+  status: adjustable
 pvbrain2/powermeter/ac/jsy/device_jsy194.yaml:
   vars:
   - powermeter_modbus_address
@@ -1275,6 +1324,9 @@ pvbrain2/powermeter/ac/jsy/device_jsy194.yaml:
     powermeter_suffix2: grid
     powermeter_update_interval: 1s
     powermeter_template_update: 2s
+  baud: 9600
+  frame: 8N1
+  status: to_confirm
 pvbrain2/powermeter/ac/jsy/device_jsy3xx.yaml:
   vars:
   - powermeter_address
@@ -1282,6 +1334,9 @@ pvbrain2/powermeter/ac/jsy/device_jsy3xx.yaml:
   - powermeter_name
   - powermeter_update_interval
   bus: modbus
+  baud: 9600
+  frame: 8N1
+  status: adjustable
 pvbrain2/powermeter/ac/peacefair/device_pzem004tv3.yaml:
   vars:
   - powermeter_modbus_address
@@ -1297,7 +1352,7 @@ pvbrain2/powermeter/ac/peacefair/device_pzem004tv3.yaml:
     powermeter_update_interval: 3s
     powermeter_template_update: 3s
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/powermeter/ac/sinotimer/dds6619/device_dds6619.yaml:
   vars:
   - powermeter_modbus_address
@@ -1313,7 +1368,7 @@ pvbrain2/powermeter/ac/sinotimer/dds6619/device_dds6619.yaml:
     powermeter_update_interval: 3s
     powermeter_template_update: 3s
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/powermeter/ac/sinotimer/dts6619/device_dts6619.yaml:
   vars:
   - powermeter_modbus_address
@@ -1322,6 +1377,7 @@ pvbrain2/powermeter/ac/sinotimer/dts6619/device_dts6619.yaml:
   - powermeter_template_update
   - powermeter_update_interval
   bus: modbus
+  status: to_confirm
 pvbrain2/powermeter/dc/jsy/device_jsy231.yaml:
   vars:
   - powermeter_modbus_address
@@ -1337,7 +1393,8 @@ pvbrain2/powermeter/dc/jsy/device_jsy231.yaml:
     powermeter_update_interval: 3s
     powermeter_template_update: 3s
   baud: 9600
-  baud_source: active installation
+  frame: 8N1
+  status: adjustable
 pvbrain2/powermeter/dc/peacefair/device_pzemdc.yaml:
   vars:
   - powermeter_address
@@ -1358,6 +1415,7 @@ pvbrain2/powermeter/dc/peacefair/device_pzemdc.yaml:
     powermeter_offset_current: '0'
     powermeter_offset_voltage: '-9.1'
     powermeter_offset_power: '0'
+  status: to_confirm
 pvbrain2/powermeter/dc/texas_instruments/device_ina3221.yaml:
   vars:
   - powermeter_address
@@ -1380,7 +1438,8 @@ pvbrain2/powermeter/dc/victron/device_smartshunt.yaml:
     powermeter_name: smartshunt
     powermeter_template_update: 3s
   baud: 19200
-  baud_source: active installation
+  frame: 8N1
+  status: documented
 pvbrain2/powermeter/dc/yambms/shunt_combine_FAKE.yaml:
   vars:
   - shunt_combine_interval
@@ -1401,6 +1460,8 @@ pvbrain2/powermeter/dc/yambms/shunt_combine_Junctek_KHF_UART.yaml:
   - shunt_update_interval
   - yambms_id
   bus: uart
+  baud: 115200
+  status: documented
 pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_BLE.yaml:
   vars:
   - shunt_combine_interval
@@ -1428,6 +1489,8 @@ pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_UART.yaml:
   - shunt_update_interval
   - yambms_id
   bus: uart
+  baud: 19200
+  status: documented
 pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_UART_expander.yaml:
   vars:
   - shunt_combine_interval
@@ -1437,6 +1500,8 @@ pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_UART_expander.yam
   - shunt_update_interval
   - yambms_id
   bus: uart
+  baud: 19200
+  status: documented
 pvbrain2/relay/device_relay.yaml:
   vars:
   - relays_channel0
@@ -1518,6 +1583,8 @@ pvbrain2/solar_charger/esmart3/device_esmart3.yaml:
     solar_charger_uart_id: uart_${uart_hub_bus}_6
     solar_charger_name: esmart3
     solar_charger_update_interval: 1s
+  baud: 9600
+  status: required
 pvbrain2/solar_charger/srne/device_srne.yaml:
   vars:
   - solar_charger_modbus_address
@@ -1535,7 +1602,7 @@ pvbrain2/solar_charger/srne/device_srne.yaml:
     solar_charger_template_update: 3s
     solar_charger_text_update: 5s
   baud: 9600
-  baud_source: active installation
+  status: documented
 pvbrain2/solar_charger/victron/device_smartsolar.yaml:
   vars:
   - solar_charger_name
@@ -1548,6 +1615,9 @@ pvbrain2/solar_charger/victron/device_smartsolar.yaml:
     solar_charger_name: smartsolar
     solar_charger_throttle: 5s
     solar_charger_template_update: 2s
+  baud: 19200
+  frame: 8N1
+  status: required
 pvbrain2/solar_router/device_bioffsr.yaml:
   vars:
   - bioffsr_battery_current_id
@@ -1781,6 +1851,7 @@ pvbrain2/template/set_communication_for_pylontech/set_communication_for_pylontec
   vars:
   - pylontech_uart_id
   bus: uart
+  status: to_confirm
 pvbrain2/template/sx1509_based/sx1509_switch_x16.yaml:
   vars:
   - relays_hub

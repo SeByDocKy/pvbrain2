@@ -1,0 +1,260 @@
+# Serial settings per package - maintained by hand, never regenerated.
+# baud:   baud rate of the device (absent = not established, ask the user or read the manual)
+# frame:  data bits / parity / stop bits, only where a source states it
+# status: required   = enforced by the component code            (mismatch = error)
+#         documented = package, component docs or manual, or an
+#                      installation file                         (mismatch = error)
+#         adjustable = factory default, can be changed on the device (mismatch = warning)
+#         to_confirm = only a hint (comment, example bus name)   (mismatch = warning)
+
+pvbrain2/addons/teleinfo/historique.yaml:
+  baud: 1200
+  frame: '7E1'
+  status: required
+  source: 'ESPHome teleinfo component (historical mode); frame set by the package'
+
+pvbrain2/addons/teleinfo/standard.yaml:
+  baud: 9600
+  frame: '7E1'
+  status: required
+  source: 'ESPHome teleinfo component (standard mode); frame set by the package'
+
+pvbrain2/bms/ant/device_antbms.yaml:
+  baud: 19200
+  frame: '8N1'
+  status: required
+  source: 'syssi/esphome-ant-bms'
+
+pvbrain2/bms/ant/device_antbms_old.yaml:
+  baud: 19200
+  frame: '8N1'
+  status: required
+  source: 'syssi/esphome-ant-bms'
+
+pvbrain2/bms/daly/device_daly_hkms_bms.yaml:
+  baud: 9600
+  status: documented
+  source: 'patagonaa/esphome-daly-hkms-bms README'
+
+pvbrain2/bms/jikong/device_JK-PB_RS485_sniffer.yaml:
+  baud: 115200
+  status: to_confirm
+  source: 'same BMS port as device_jkpbbms'
+
+pvbrain2/bms/jikong/device_jkbms.yaml:
+  baud: 115200
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/bms/jikong/device_jkpbbms.yaml:
+  baud: 115200
+  status: documented
+  source: 'repository pvbrain2.yaml comments'
+
+pvbrain2/bms/pace/device_pacebms.yaml:
+  baud: 19200
+  status: to_confirm
+  source: 'repository example uses a bus named for this rate; not checked against a manual'
+
+pvbrain2/bms/pylontech/device_pylontech.yaml:
+  baud: 115200
+  frame: '8N1'
+  status: required
+  source: 'ESPHome pylontech component'
+
+pvbrain2/bms/seplos/device_seplosbms.yaml:
+  baud: 9600
+  status: documented
+  source: 'syssi/esphome-seplos-bms README'
+
+pvbrain2/bms/seplos/device_seplosbmsv3.yaml:
+  baud: 19200
+  status: documented
+  source: 'syssi/esphome-seplos-bms V3 examples'
+
+pvbrain2/environmental/pyranometer/infwin/device_pyr20.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/evse/etek/device_ekepc2.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/inverter/EASUN/device_smg2.yaml:
+  baud: 9600
+  status: to_confirm
+  source: 'repository example uses a bus named for this rate; not checked against a manual'
+
+pvbrain2/inverter/deye/device_deye.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/inverter/deye/device_deye_lv_mono.yaml:
+  baud: 9600
+  status: documented
+  source: 'deyelvhy component README and pvbrain2.yaml comments'
+
+pvbrain2/inverter/deye/device_deye_lv_tri.yaml:
+  baud: 9600
+  status: documented
+  source: 'deyelvhy component README and pvbrain2.yaml comments'
+
+pvbrain2/inverter/deye/device_deye_tri.yaml:
+  baud: 9600
+  status: to_confirm
+  source: 'pvbrain2.yaml comment "9600 for DEYE"'
+
+pvbrain2/inverter/growatt/device_growatt.yaml:
+  baud: 9600
+  status: to_confirm
+  source: 'repository example uses a bus named for this rate; not checked against a manual'
+
+pvbrain2/inverter/growatt/device_growatt_spf.yaml:
+  baud: 9600
+  status: documented
+  source: 'package header'
+
+pvbrain2/inverter/sofar/device_sofar.yaml:
+  baud: 9600
+  status: to_confirm
+  source: 'repository example uses a bus named for this rate; not checked against a manual'
+
+pvbrain2/inverter/sofar/device_sofar_G3.yaml:
+  status: to_confirm
+  source: 'no source found'
+
+pvbrain2/inverter/sofar/device_sofar_KTLG3.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/inverter/solax/device_solax_x1ac.yaml:
+  status: to_confirm
+  source: 'only hint is an example bus named 115200, not corroborated'
+
+pvbrain2/inverter/victron/device_multirs.yaml:
+  baud: 19200
+  frame: '8N1'
+  status: required
+  source: 'VE.Direct, checked by the victron component'
+
+pvbrain2/inverter/voltronic/device_axpert_max.yaml:
+  baud: 2400
+  status: documented
+  source: 'syssi/esphome-pipsolar examples'
+
+pvbrain2/inverter/voltronic/device_axpert_max_new.yaml:
+  baud: 2400
+  status: documented
+  source: 'syssi/esphome-pipsolar examples'
+
+pvbrain2/lora/reyax/device_rylr998.yaml:
+  baud: 115200
+  status: documented
+  source: 'rylr998 component README'
+
+pvbrain2/lora/reyax/device_rylr998_basic.yaml:
+  baud: 115200
+  status: documented
+  source: 'rylr998 component README'
+
+pvbrain2/miscellaneous/ac_leakage/HD-T101/device_hd_t101.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/powermeter/ac/eastron/device_sdm.yaml:
+  status: to_confirm
+  source: 'configurable meter; read the rate on the meter'
+
+pvbrain2/powermeter/ac/jsy/device_jsy1039.yaml:
+  baud: 9600
+  frame: '8N1'
+  status: adjustable
+  source: 'JSY-MK-1039 manual (1200-9600)'
+
+pvbrain2/powermeter/ac/jsy/device_jsy193.yaml:
+  baud: 9600
+  frame: '8N1'
+  status: adjustable
+  source: 'JSY-MK-193 manual (1200-38400)'
+
+pvbrain2/powermeter/ac/jsy/device_jsy194.yaml:
+  baud: 9600
+  frame: '8N1'
+  status: to_confirm
+  source: 'component example says 9600 but the JSY-MK-194 manual says 4800 by default'
+
+pvbrain2/powermeter/ac/jsy/device_jsy3xx.yaml:
+  baud: 9600
+  frame: '8N1'
+  status: adjustable
+  source: 'JSY-MK-333 manual'
+
+pvbrain2/powermeter/ac/peacefair/device_pzem004tv3.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/powermeter/ac/sinotimer/dds6619/device_dds6619.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/powermeter/ac/sinotimer/dts6619/device_dts6619.yaml:
+  status: to_confirm
+  source: 'no source found'
+
+pvbrain2/powermeter/dc/jsy/device_jsy231.yaml:
+  baud: 9600
+  frame: '8N1'
+  status: adjustable
+  source: 'JSY-MK-22x manuals (1200-9600)'
+
+pvbrain2/powermeter/dc/peacefair/device_pzemdc.yaml:
+  status: to_confirm
+  source: 'only hint is an example bus named 115200, not corroborated'
+
+pvbrain2/powermeter/dc/victron/device_smartshunt.yaml:
+  baud: 19200
+  frame: '8N1'
+  status: documented
+  source: 'victron_smart_shunt component README'
+
+pvbrain2/powermeter/dc/yambms/shunt_combine_Junctek_KHF_UART.yaml:
+  baud: 115200
+  status: documented
+  source: 'comment in shunt_sensors_Junctek_KHF_UART.yaml'
+
+pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_UART.yaml:
+  baud: 19200
+  status: documented
+  source: 'set by the package'
+
+pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_UART_expander.yaml:
+  baud: 19200
+  status: documented
+  source: 'VE.Direct, KinDR007 victron component'
+
+pvbrain2/solar_charger/esmart3/device_esmart3.yaml:
+  baud: 9600
+  status: required
+  source: 'checked by ssieb esmart3 component'
+
+pvbrain2/solar_charger/srne/device_srne.yaml:
+  baud: 9600
+  status: documented
+  source: 'active in the reference installation file'
+
+pvbrain2/solar_charger/victron/device_smartsolar.yaml:
+  baud: 19200
+  frame: '8N1'
+  status: required
+  source: 'VE.Direct, checked by the victron component'
+
+pvbrain2/template/set_communication_for_pylontech/set_communication_for_pylontech.yaml:
+  status: to_confirm
+  source: 'two steps: 2400 to send the command, then 115200 (see package header)'

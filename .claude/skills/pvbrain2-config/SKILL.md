@@ -28,10 +28,13 @@ description: Generates the ESPHome file pvbrain2.yaml of the PVbrain2 project fr
 
 ## Steps
 1. Clone https://github.com/SeByDocKy/pvbrain2 and read `pvbrain2.yaml` (header, substitutions, `esphome:` to `wifi:`).
-2. Refresh the catalogue: `python scripts/build_catalogue.py <repo> [user's pvbrain2.yaml]`. Map each device the user names to an entry of `references/catalogue.yaml` (variables, example values, secrets, baud rate). If the user gives their own pvbrain2.yaml, keep its names, addresses and wiring, and change only what they ask.
+2. Refresh the catalogue: `python scripts/build_catalogue.py <repo> [user's pvbrain2.yaml]`. Map each device the user names to an entry of `references/catalogue.yaml` (variables, example values, secrets, baud rate and its status). If the user gives their own pvbrain2.yaml, keep its names, addresses and wiring, and change only what they ask.
 3. If a name matches several entries (single/three phase, BMS polled or sniffed, cell count), ask one short question.
 4. Give each serial device its own UART channel (`uart_${uart_hub_bus}_N`, N = 0..7). Modbus devices may share a bus only with the same baud rate and distinct addresses.
-5. Set each `uartN_baudrate` substitution to the baud rate of the device on channel N. The repository defaults do NOT match every device.
+5. Set each `uartN_baudrate` substitution to the baud rate of the device on channel N, as listed in `references/serial.yaml`. The repository defaults do NOT match every device.
+   - `adjustable`: factory default; ask whether the user changed it on the device.
+   - `to_confirm` or no `baud`: do not present a value as certain; list it as "to check".
+   - A new serial package needs an entry in `serial.yaml`, with its source.
 6. Write `pvbrain2.yaml`: header copied from the repository, then the packages (`device_base` first).
    List every secret the chosen packages need.
 7. Run `python scripts/check.py pvbrain2.yaml <repo>`, then `esphome config pvbrain2.yaml` with a dummy `secrets.yaml`. Fix and repeat until both pass.

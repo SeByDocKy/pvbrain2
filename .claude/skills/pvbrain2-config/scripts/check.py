@@ -20,7 +20,7 @@ Loader.add_multi_constructor('!', lambda loader, suffix, node: f'!{suffix}')
 config = pathlib.Path(sys.argv[1])
 conf = yaml.load(config.read_text(encoding='utf-8'), Loader)
 repo = pathlib.Path(sys.argv[2]).resolve()
-catalogue = yaml.safe_load((pathlib.Path(__file__).parent.parent / 'references/catalogue.yaml').read_text())
+serial = yaml.safe_load((pathlib.Path(__file__).parent.parent / 'references/serial.yaml').read_text())
 subs = conf.get('substitutions', {})
 errors, warnings, entries = [], [], []
 
@@ -91,18 +91,23 @@ for path, v in entries:
         if address is not None and (bus, address) in addresses:
             errors.append(f'{path}: address {address} on {bus} already used by {addresses[bus, address]}')
         addresses[bus, address] = path
-    spec = catalogue.get(path, {})
+    spec = serial.get(path, {})
     uart = buses.get(bus) if bus is not None else uart_of(v)
     if uart is None or 'modbus_id' in v:
         continue
     if 'baud' not in spec:
-        warnings.append(f'{path}: no baud rate in the catalogue, not checked')
+        warnings.append(f'{path}: baud rate unknown ({spec.get("source", "not in serial.yaml")}), not checked')
         continue
     key = uart_key(uart)
     if key is None or key not in subs:
         warnings.append(f'{path}: baud rate of {uart} not found, not checked')
-    elif str(subs[key]) != str(spec['baud']):
-        errors.append(f'{path}: {key} is {subs[key]}, device needs {spec["baud"]} ({spec["baud_source"]})')
+        continue
+    detail = f'{spec["status"]}: {spec["source"]}'
+    if str(subs[key]) != str(spec['baud']):
+        report = errors if spec['status'] in ('required', 'documented') else warnings
+        report.append(f'{path}: {key} is {subs[key]}, expected {spec["baud"]} ({detail})')
+    elif spec['status'] == 'to_confirm':
+        warnings.append(f'{path}: {spec["baud"]} baud to confirm ({spec["source"]})')
 
 for w in warnings:
     print('WARNING', w)
