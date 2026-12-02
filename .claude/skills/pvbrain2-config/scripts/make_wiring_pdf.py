@@ -223,7 +223,7 @@ def build(lang):
             rows.append((i, None))
             continue
         kind, status, notes, bauds = decide(items, t)
-        if i in (0, 3, 7):
+        if i in (0, 3, 7) and kind == 'rs485':
             notes.append(t['rj_note'].format(i=i))
             if any('/inverter/' in p for p, _ in items) and len(items) == 1:
                 notes.append(t['rj_alone'])
@@ -276,8 +276,8 @@ def build(lang):
     return out, len(flags)
 
 
-story, nflags = build('en')
-story += [PageBreak()] + build('fr')[0]
+story, nflags = build('fr')
+story += [PageBreak()] + build('en')[0]
 SimpleDocTemplate(str(target), pagesize=A4, leftMargin=14 * mm, rightMargin=14 * mm, topMargin=14 * mm, bottomMargin=14 * mm,
                   title='PVbrain2 wiring sheet / fiche de câblage').build(story)
 print(f'{target}: {len(used)} channel(s) used, {nflags} point(s) to confirm')

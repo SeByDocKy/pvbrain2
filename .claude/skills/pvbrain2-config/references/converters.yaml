@@ -43,14 +43,14 @@ pvbrain2/bms/jikong/device_JK-PB_RS485_sniffer.yaml:
 pvbrain2/bms/jikong/device_jkbms.yaml:
   converter: rs232
   status: documented
-  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232.'
-  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232.'
+  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232. The old JK BMS has no RJ45 port: wire it to the 4-pin JST only.'
+  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232. L''ancien JK BMS n''a pas de port RJ45 : le câbler uniquement sur le JST 4 broches.'
 
 pvbrain2/bms/jikong/device_jkpbbms.yaml:
   converter: rs485
   status: documented
-  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
-  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses. The JK PB BMS has an RJ45 port: it can plug in a board RJ45 socket (e.g. channel 7) and share the same Modbus bus.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes. Le JK PB BMS a un port RJ45 : il peut se brancher sur une prise RJ45 de la carte (ex. canal 7) et partager le même bus Modbus.'
 
 pvbrain2/bms/pace/device_pacebms.yaml:
   converter: rs485

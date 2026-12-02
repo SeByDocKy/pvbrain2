@@ -309,10 +309,11 @@ A new way to obtain your configuration: describe your solar installation to [Cla
 
 ```text
 I want the ESPHome file pvbrain2.yaml for my PVbrain2 board.
-First read these four files completely, then follow the instructions of the first one:
+First read these five files completely, then follow the instructions of the first one:
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/SKILL.md
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/catalogue.yaml
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/serial.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/converters.yaml
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/pvbrain2.yaml
 
 My installation (replace with yours):
@@ -325,7 +326,10 @@ Use remote packages only. Never ask for or write my passwords: use !secret.
 If something is ambiguous, ask me before writing the file.
 Give me the file, a wiring table (device, UART channel, baud rate, address),
 what I must check and what you could not verify.
-If you cannot read one of the four files, tell me and stop.
+Also give me the PDF wiring sheet pvbrain2_wiring.pdf (French then English): which converter to install on each
+UART channel, with a plan of the board. To build it, download this script and run it on pvbrain2.yaml (pip install reportlab):
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/scripts/make_wiring_pdf.py
+If you cannot read one of the five files, tell me and stop.
 ```
 
 <details>
@@ -333,10 +337,11 @@ If you cannot read one of the four files, tell me and stop.
 
 ```text
 Je veux le fichier ESPHome pvbrain2.yaml pour ma carte PVbrain2.
-Lis d'abord ces quatre fichiers en entier, puis suis les instructions du premier :
+Lis d'abord ces cinq fichiers en entier, puis suis les instructions du premier :
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/SKILL.md
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/catalogue.yaml
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/serial.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/converters.yaml
 https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/pvbrain2.yaml
 
 Mon installation (à remplacer par la vôtre) :
@@ -349,7 +354,10 @@ Utilise uniquement des remote packages. Ne me demande pas et n'écris pas mes mo
 Si quelque chose est ambigu, pose-moi la question avant d'écrire le fichier.
 Donne-moi le fichier, un tableau de câblage (appareil, canal UART, débit, adresse),
 ce que je dois vérifier et ce que tu n'as pas pu vérifier.
-Si tu ne peux pas lire l'un des quatre fichiers, dis-le et arrête-toi.
+Donne-moi aussi la fiche de câblage PDF pvbrain2_wiring.pdf (français puis anglais) : quel convertisseur installer sur
+chaque canal UART, avec un plan de la carte. Pour la produire, télécharge ce script et lance-le sur pvbrain2.yaml (pip install reportlab) :
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/scripts/make_wiring_pdf.py
+Si tu ne peux pas lire l'un des cinq fichiers, dis-le et arrête-toi.
 ```
 
 </details>

@@ -53,7 +53,7 @@ Preferences, for a new file. If the user gives their own file or wiring, keep it
   - Deye or Voltronic / Axpert inverter: channel 0 (`uart_${uart_hub_bus}_0`), alone on its line, plugged in the dedicated RJ45 socket of UART0, Modbus address 1. With both, ask which one gets it.
   - SRNE solar charger: channel 3 (`uart_${uart_hub_bus}_3`); several SRNE share this one Modbus line with distinct addresses (RJ45 socket of UART3).
   The board has RJ45 sockets wired to channels 0, 3 and 7: on 0 (Deye) and 3 (SRNE) the inverter or charger cable plugs
-  straight into the board. Say so in the wiring table. (RJ45 is only the connector here, not an Ethernet network.)
+  straight into the board. Say so in the wiring table. (RJ45 is only the connector here, not an Ethernet network.) Only devices with an RJ45 port use it: the old JK BMS (`device_jkbms`) has none and is wired to the 4-pin JST; the newer JK PB BMS (`device_jkpbbms`, RS485) has one and may share a Modbus bus, e.g. on the RJ45 of channel 7.
 - For a Modbus device, these rules apply to the UART of its bus (`modbus_uart_id`).
 - Victron: the supported products talk VE.Direct, 19200 8N1, each one on its own dedicated UART (never shared, one
   UART per unit, so two MPPT chargers take two UARTs): SmartShunt, SmartSolar MPPT chargers, Multi RS inverter.
@@ -86,7 +86,7 @@ What to install on a channel (the PDF of step 8 states it for every channel used
    `.claude/skills/pvbrain2-config/scripts/check.py`. Exit code 2 means nothing was verified.
 8. Also produce the wiring sheet `pvbrain2_wiring.pdf`: the converter to install (RS485, RS232, UART isolator, none) on each
    channel `uart_${uart_hub_bus}_0` to `_7`, and `_8` to `_11` only if the file has the `device_wk2168_addon_spi.yaml` package
-   (UART extension addon), with a plan of the board (slot, 4-pin JST and RJ45 of each channel) and a shopping list. The PDF is in English then in French. Run `python scripts/make_wiring_pdf.py pvbrain2.yaml` (needs reportlab,
+   (UART extension addon), with a plan of the board (slot, 4-pin JST and RJ45 of each channel) and a shopping list. The PDF is in French then in English. It is a required deliverable: always produce it (and always give it to the user), unless the user says they do not want it. Run `python scripts/make_wiring_pdf.py pvbrain2.yaml` (needs reportlab,
    `pip install reportlab`). Without code execution, give the same table in the answer: channel, devices, converter, baud rate.
    Take the converters from `converters.yaml`; a `to_confirm` converter is shown as to confirm, never as certain.
 9. Answer with the file, the PDF, a wiring table (device, UART channel, baud rate, address), the points to check, and what was not
