@@ -362,4 +362,92 @@ Si tu ne peux pas lire l'un des cinq fichiers, dis-le et arrête-toi.
 
 </details>
 
+## Second example: a complete installation
+The same prompt with a much fuller installation (inverters, solar chargers, BMS, meters, relays, dimmers, LoRa, I2C modules...). Replace the list with yours.
+
+```text
+I want the ESPHome file pvbrain2.yaml for my PVbrain2 board.
+First read these five files completely, then follow the instructions of the first one:
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/SKILL.md
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/catalogue.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/serial.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/converters.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/pvbrain2.yaml
+
+My installation:
+- inverter: single phase Deye (Modbus address 1), alone on UART0 (RJ45)
+- inverter: Sofar KTL G3 (address 4)
+- solar chargers: 2 x SRNE (addresses 1 and 2) on the same Modbus line
+- batteries: 4 x JK BMS (old generation, no RJ45), one per UART channel
+- shunt: Victron SmartShunt (VE.Direct)
+- AC power meters: JSY193 (address 1), DDS6619 (address 5), PZEM-004T v3 (address 1, router)
+- DC power meter: JSY231 (address 2)
+- pyranometer: Infwin PYR20 (address 3)
+- AC leakage: HD-T101 (address 6)
+- EVSE: Etek EkePC2 (address 4)
+- LoRa: Reyax RYLR998 module on the physical UART uart_esp_1, powered with 3V3
+- relays: SX1509 (relay0), binary inputs: SX1509 (binary_sensor)
+- DC dimmers D4184: 4 fans (fan_deye_extra, fan_hotair_extraction, fan_coldair_bottom, fan_coldair_top)
+- AC dimmers: 2 GP8403 modules on I2C (outputs to LSA: lsa1 and lsa2)
+- optocouplers: grid 230V (GPIO04), solar 230V (GPIO05)
+- environment: BME280 (0x76), 2 Dallas probes (cold and hot air)
+- extension: additional WK2168 board (channels 8 to 11)
+- solar routers: offsr, geosr, evsesr, offlora
+- calculations: total PV power, total AC output, AC energy, SOC min/max statistics, fan control according to the sun
+
+device_base.yaml and device_debug.yaml are included locally (!include); all the other packages are in a single list of remote packages. Never ask for or write my passwords: use !secret.
+If something is ambiguous, ask me before writing the file.
+Give me the file, a wiring table (device, UART channel, baud rate, address),
+what I must check and what you could not verify.
+Also give me the PDF wiring sheet pvbrain2_wiring.pdf (French then English): which converter to install on each
+UART channel, with a plan of the board. To build it, download this script and run it on pvbrain2.yaml (pip install reportlab):
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/scripts/make_wiring_pdf.py
+If you cannot read one of the five files, tell me and stop.
+```
+
+<details>
+<summary>Version française du second exemple :arrow_heading_down:</summary>
+
+```text
+Je veux le fichier ESPHome pvbrain2.yaml pour ma carte PVbrain2.
+Lis d'abord ces cinq fichiers en entier, puis suis les instructions du premier :
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/SKILL.md
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/catalogue.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/serial.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/references/converters.yaml
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/pvbrain2.yaml
+
+Mon installation :
+- onduleur : Deye monophasé (adresse Modbus 1), seul sur UART0 (RJ45)
+- onduleur : Sofar KTL G3 (adresse 4)
+- chargeurs solaires : 2 x SRNE (adresses 1 et 2) sur la même ligne Modbus
+- batteries : 4 x JK BMS (ancienne génération, sans RJ45), un par canal UART
+- shunt : Victron SmartShunt (VE.Direct)
+- wattmètres AC : JSY193 (adresse 1), DDS6619 (adresse 5), PZEM-004T v3 (adresse 1, routeur)
+- wattmètre DC : JSY231 (adresse 2)
+- pyranomètre : Infwin PYR20 (adresse 3)
+- fuite AC : HD-T101 (adresse 6)
+- borne EVSE : Etek EkePC2 (adresse 4)
+- LoRa : module Reyax RYLR998 sur l'UART physique uart_esp_1, alimenté en 3V3
+- relais : SX1509 (relay0), entrées binaires : SX1509 (binary_sensor)
+- gradateurs DC D4184 : 4 ventilateurs (fan_deye_extra, fan_hotair_extraction, fan_coldair_bottom, fan_coldair_top)
+- gradateurs AC : 2 modules GP8403 en I2C (sorties vers LSA : lsa1 et lsa2)
+- optocoupleurs : réseau 230V (GPIO04), solaire 230V (GPIO05)
+- environnement : BME280 (0x76), 2 sondes Dallas (froid et air chaud)
+- extension : carte WK2168 additionnelle (canaux 8 à 11)
+- routeurs solaires : offsr, geosr, evsesr, offlora
+- calculs : puissance PV totale, sortie AC totale, énergie AC, statistiques SOC min/max, contrôle des ventilateurs selon le soleil
+
+device_base.yaml et device_debug.yaml sont inclus en local (!include) ; tous les autres packages sont dans une seule liste de packages distants. Ne me demande pas et n'écris pas mes mots de passe : utilise !secret.
+Si quelque chose est ambigu, pose-moi la question avant d'écrire le fichier.
+Donne-moi le fichier, un tableau de câblage (appareil, canal UART, débit, adresse),
+ce que je dois vérifier et ce que tu n'as pas pu vérifier.
+Donne-moi aussi la fiche de câblage PDF pvbrain2_wiring.pdf (français puis anglais) : quel convertisseur installer sur
+chaque canal UART, avec un plan de la carte. Pour la produire, télécharge ce script et lance-le sur pvbrain2.yaml (pip install reportlab) :
+https://raw.githubusercontent.com/SeByDocKy/pvbrain2/main/.claude/skills/pvbrain2-config/scripts/make_wiring_pdf.py
+Si tu ne peux pas lire l'un des cinq fichiers, dis-le et arrête-toi.
+```
+
+</details>
+
 The answer is generated by an AI and can contain mistakes: validate the file with ESPHome before flashing it.
