@@ -61,7 +61,13 @@ class Loader(yaml.SafeLoader):
     pass
 
 
-Loader.add_multi_constructor('!', lambda loader, suffix, node: f'!{suffix}')
+def tagged(loader, suffix, node):
+    if suffix == 'include' and isinstance(node, yaml.MappingNode):    # local include: keep its file and vars
+        return {'__include__': True, **loader.construct_mapping(node, deep=True)}
+    return f'!{suffix}'
+
+
+Loader.add_multi_constructor('!', tagged)
 
 config = pathlib.Path(sys.argv[1])
 conf = yaml.load(config.read_text(encoding='utf-8'), Loader)
@@ -73,6 +79,10 @@ subs = conf.get('substitutions', {})
 errors, warnings, entries, refs = [], [], [], {}
 
 for key, pkg in conf.get('packages', {}).items():
+    if isinstance(pkg, dict) and pkg.get('__include__') and 'file' in pkg:    # local include, e.g. device_base
+        entries.append((pkg['file'], pkg.get('vars') or {}))
+        refs[pkg['file']] = 'main'
+        continue
     if not isinstance(pkg, dict) or 'files' not in pkg:
         errors.append(f'package {key}: local or unsupported form, use url / ref / refresh / files')
         continue

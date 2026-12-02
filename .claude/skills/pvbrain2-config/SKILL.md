@@ -7,7 +7,9 @@ description: Generates the ESPHome file pvbrain2.yaml of the PVbrain2 project fr
 
 ## Rules
 - Only use package paths and variables that exist in the repository. Never write register maps or entities yourself.
-- **Every package is a remote package.** Never write `!include`: the user needs one file plus `secrets.yaml`.
+- **For a new file, every package is a remote package.** Never write `!include`: the user needs one file plus `secrets.yaml`.
+  (A file the user already has may keep local `!include` entries, typically `device_base` and `device_debug`: keep them as they are and
+  put the other modules in the remote list.)
   Use a single `pvbrain2_packages` entry: one `url` / `ref` / `refresh`, and one `files:` list with one `- path:` per
   module (plus its `vars:` if it has any). The same path may appear several times with different `vars` (3 BMS = 3 entries):
   ```yaml
@@ -24,7 +26,7 @@ description: Generates the ESPHome file pvbrain2.yaml of the PVbrain2 project fr
             bms_uart_id: uart_${uart_hub_bus}_4
   ```
   This includes `device_debug`, the Modbus buses and the addon boards. No trailing `/` after the repository URL.
-- `pvbrain2/base/device_base.yaml` is mandatory and always the first entry of `files:`. It provides the base of the board
+- `pvbrain2/base/device_base.yaml` is mandatory and always the first entry of `files:` (or the first, local `!include`, in a user's own file). It provides the base of the board
   and substitutions such as `my_hours`, `my_minute` and `my_second` (used by the BMS, shunt and meter packages): never
   redefine them in `pvbrain2.yaml`.
 - A `!include` example found in comments is converted to the remote form. If its file is not in the repository, say so: it cannot be used remotely until it is pushed.
@@ -47,7 +49,9 @@ Preferences, for a new file. If the user gives their own file or wiring, keep it
   ESP32 UARTs (`uart_esp_0..2`).
 - Teleinfo / Linky: use a physical UART, for now it does not work on the WK2168. Default `uart_esp_0`
   (baud rate in `uart_esp0_baudrate`).
-- LoRa RYLR998: the repository example uses a physical UART, `uart_esp_1`; keep it.
+- LoRa RYLR998: the repository example uses a physical UART, `uart_esp_1`; keep it. The physical UART connectors are 3-pin
+  (GND in the middle, the two outer pins marked with their GPIO number, see `base/device_uart_esp.yaml`) and carry no power: the module takes its
+  3V3 from a 3V3 pin on the left of the board.
 - Another physical UART is acceptable only for a known exception or when no WK2168 channel is left; say why.
 - Place these first, so that other devices do not take their channel:
   - Deye or Voltronic / Axpert inverter: channel 0 (`uart_${uart_hub_bus}_0`), alone on its line, plugged in the dedicated RJ45 socket of UART0, Modbus address 1. With both, ask which one gets it.
@@ -58,6 +62,13 @@ Preferences, for a new file. If the user gives their own file or wiring, keep it
 - Victron: the supported products talk VE.Direct, 19200 8N1, each one on its own dedicated UART (never shared, one
   UART per unit, so two MPPT chargers take two UARTs): SmartShunt, SmartSolar MPPT chargers, Multi RS inverter.
   The repository has no MultiPlus-II package: say so instead of reusing the Multi RS one.
+
+## I2C modules
+The "I2C 0" column of connectors (pins from left to right: GND, 3V3, SCL, SDA) is one bus, `i2c0_bus` (SDA GPIO08, SCL GPIO09, 100 kHz),
+shared with the two on-board SX1509 (0x3E, 0x3F). Packages take it through their `*_i2c_id` / `*_i2c_bus` variable: use `i2c0_bus`.
+- Never give two different modules the same address (the catalogue gives the defaults: GP8403 0x58, BME280 0x76, BMP280 0x77, INA3221 0x40).
+- A GP8403 is the I2C module; the LSA dimmers (`device_lsa_gp8403`, `lsa_gp8403_channel` 0 or 1) plug on its outputs.
+- 4 connectors only: for more modules, use a splitter or a TCA9548A.
 
 ## Converters
 What to install on a channel (the PDF of step 8 states it for every channel used):
@@ -84,13 +95,28 @@ What to install on a channel (the PDF of step 8 states it for every channel used
    `secrets.yaml`, if ESPHome is available. Fix and repeat until they pass.
    Without the skill folder, get it with `git clone --depth 1 https://github.com/SeByDocKy/pvbrain2` and run
    `.claude/skills/pvbrain2-config/scripts/check.py`. Exit code 2 means nothing was verified.
-8. Also produce the wiring sheet `pvbrain2_wiring.pdf`: the converter to install (RS485, RS232, UART isolator, none) on each
-   channel `uart_${uart_hub_bus}_0` to `_7`, and `_8` to `_11` only if the file has the `device_wk2168_addon_spi.yaml` package
-   (UART extension addon), with a plan of the board (slot, 4-pin JST and RJ45 of each channel) and a shopping list. The PDF is in French then in English. It is a required deliverable: always produce it (and always give it to the user), unless the user says they do not want it. Run `python scripts/make_wiring_pdf.py pvbrain2.yaml` (needs reportlab,
-   `pip install reportlab`). Without code execution, give the same table in the answer: channel, devices, converter, baud rate.
+8. Also produce the wiring sheet `pvbrain2_wiring.pdf` with `python scripts/make_wiring_pdf.py pvbrain2.yaml` (needs reportlab,
+   `pip install reportlab`). It is a required deliverable: always produce it and give it to the user, unless they say they do not want it.
+   It is in French then in English and contains:
+   - the converter to install (RS485, RS232, UART isolator, none) on each channel `uart_${uart_hub_bus}_0` to `_7` (`_8` to `_11` only if the file
+     has the `device_wk2168_addon_spi.yaml` package), with a plan of the board (slot, 4-pin JST and RJ45 of each channel) and a shopping list;
+   - the 3 physical ESP32 UART connectors (column "UART ESP", right edge): 3 pins, GND in the middle, outer pins marked with their GPIO number
+     (functions in `base/device_uart_esp.yaml`), no power on them (a RYLR998 takes its 3V3 from a 3V3 pin on the left of the board);
+   - the I2C connectors (column "I2C 0", GND, 3V3, SCL, SDA): each module with its address (a GP8403 is shown as the module, with the LSA on its
+     outputs), address conflicts, and the SX1509 on board;
+   - the warning, in a step and in the notes of each RS232 / UART isolator channel, that on the 4-pin JST of a TTL or RS232 link RX and TX are
+     NOT crossed (RX to RX, TX to TX, straight; only RS485 uses A/B);
+   - a section on how to install ESPHome (Device Builder desktop app, https://esphome.io/install/) and flash the board.
    Take the converters from `converters.yaml`; a `to_confirm` converter is shown as to confirm, never as certain.
-9. Answer with the file, the PDF, a wiring table (device, UART channel, baud rate, address), the points to check, and what was not
+   Without code execution, give the same tables in the answer: channel, devices, converter, baud rate.
+9. Answer with the file, the PDF, the list of the `!secret` names the user must define (the PDF refers to it; `check.py` prints it), a wiring table (device, UART channel, baud rate, address), the points to check, and what was not
    verified (checks not run, no compilation, no test on hardware).
+
+## Converting an existing file
+A `pvbrain2.yaml` with one package key per device (old form) is converted with `python scripts/convert_packages.py old.yaml > pvbrain2.yaml`.
+It keeps the header, the active entries in their order and the local `!include` entries (`device_base`, `device_debug`), turns every other module into a
+`- path:` of one `pvbrain2_packages` entry, keeps the commented options in the new form and drops the commented copies of active entries.
+Then compare `esphome config` of the two files (same output expected, apart from the source paths) and run `check.py`.
 
 ## Maintenance (repository maintainers only)
 Not part of generating a file. After adding or changing a package:

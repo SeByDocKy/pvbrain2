@@ -175,14 +175,14 @@ pvbrain2/inverter/voltronic/device_axpert_max_new.yaml:
 pvbrain2/lora/reyax/device_rylr998.yaml:
   converter: none
   status: documented
-  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter.'
-  note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur.'
+  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter. Power it from a 3V3 pin on the left of the board (the 3-pin connector has no VCC).'
+  note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur. L''alimenter depuis une broche 3V3 à gauche de la carte (le connecteur 3 broches n''a pas de VCC).'
 
 pvbrain2/lora/reyax/device_rylr998_basic.yaml:
   converter: none
   status: documented
-  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter.'
-  note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur.'
+  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter. Power it from a 3V3 pin on the left of the board (the 3-pin connector has no VCC).'
+  note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur. L''alimenter depuis une broche 3V3 à gauche de la carte (le connecteur 3 broches n''a pas de VCC).'
 
 pvbrain2/miscellaneous/ac_leakage/HD-T101/device_hd_t101.yaml:
   converter: rs485
