@@ -1,0 +1,299 @@
+# Converter to install on the UART channel of each serial package - maintained by hand, never regenerated.
+# converter: rs485 | rs232 (isolated, one per device) | ttl_isolated (UART isolator module provided) | ttl (wired straight) | none (not on a WK2168 channel)
+# status:    documented = stated by the repository (README, packages, reference pvbrain2.yaml)
+#            to_confirm = deduced from the protocol or the manual; to be checked on the device
+# note / note_fr: shown in the wiring sheet, in English and in French
+
+pvbrain2/addons/teleinfo/historique.yaml:
+  converter: none
+  status: documented
+  note: 'Physical ESP UART (uart_esp_0), not a WK2168 channel. Needs a TIC interface (optocoupler) between the Linky and the ESP, not an RS485/RS232 module.'
+  note_fr: 'UART physique de l''ESP (uart_esp_0), pas un canal WK2168. Il faut une interface TIC (optocoupleur) entre le Linky et l''ESP, pas un module RS485/RS232.'
+
+pvbrain2/addons/teleinfo/standard.yaml:
+  converter: none
+  status: documented
+  note: 'Physical ESP UART (uart_esp_0), not a WK2168 channel. Needs a TIC interface (optocoupler) between the Linky and the ESP, not an RS485/RS232 module.'
+  note_fr: 'UART physique de l''ESP (uart_esp_0), pas un canal WK2168. Il faut une interface TIC (optocoupleur) entre le Linky et l''ESP, pas un module RS485/RS232.'
+
+pvbrain2/bms/ant/device_antbms.yaml:
+  converter: rs232
+  status: documented
+  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232.'
+  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232.'
+
+pvbrain2/bms/ant/device_antbms_old.yaml:
+  converter: rs232
+  status: documented
+  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232.'
+  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232.'
+
+pvbrain2/bms/daly/device_daly_hkms_bms.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/bms/jikong/device_JK-PB_RS485_sniffer.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Check the port of the device.'
+  note_fr: 'Vérifier le port de l''appareil.'
+
+pvbrain2/bms/jikong/device_jkbms.yaml:
+  converter: rs232
+  status: documented
+  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232.'
+  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232.'
+
+pvbrain2/bms/jikong/device_jkpbbms.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/bms/pace/device_pacebms.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/bms/pylontech/device_pylontech.yaml:
+  converter: rs232
+  status: to_confirm
+  note: 'Pylontech console port is RS232 (RJ45): RS232 module. Check which port you use.'
+  note_fr: 'Le port console du Pylontech est en RS232 (RJ45) : module RS232. Vérifier le port utilisé.'
+
+pvbrain2/bms/seplos/device_seplosbms.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Seplos V1/V2 protocol over RS485.'
+  note_fr: 'Protocole Seplos V1/V2 sur RS485.'
+
+pvbrain2/bms/seplos/device_seplosbmsv3.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/environmental/pyranometer/infwin/device_pyr20.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/evse/etek/device_ekepc2.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/EASUN/device_smg2.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'The package uses Modbus RTU; the inverter has RS232 and RS485 ports: check which one you wire.'
+  note_fr: 'Le package utilise Modbus RTU ; l''onduleur a des ports RS232 et RS485 : vérifier lequel est câblé.'
+
+pvbrain2/inverter/deye/device_deye.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/deye/device_deye_lv_mono.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/deye/device_deye_lv_tri.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/deye/device_deye_tri.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/growatt/device_growatt.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/growatt/device_growatt_spf.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/sofar/device_sofar.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/sofar/device_sofar_G3.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/sofar/device_sofar_KTLG3.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/solax/device_solax_x1ac.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/inverter/victron/device_multirs.yaml:
+  converter: ttl_isolated
+  status: documented
+  note: 'Victron VE.Direct: TTL through the UART isolator module provided with the PVbrain2. One per Victron device, one channel each.'
+  note_fr: 'Victron VE.Direct : TTL via le module UART isolator fourni avec le PVbrain2. Un par appareil Victron, un canal chacun.'
+
+pvbrain2/inverter/voltronic/device_axpert_max.yaml:
+  converter: rs232
+  status: documented
+  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232.'
+  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232.'
+
+pvbrain2/inverter/voltronic/device_axpert_max_new.yaml:
+  converter: rs232
+  status: documented
+  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232.'
+  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232.'
+
+pvbrain2/lora/reyax/device_rylr998.yaml:
+  converter: none
+  status: documented
+  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter.'
+  note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur.'
+
+pvbrain2/lora/reyax/device_rylr998_basic.yaml:
+  converter: none
+  status: documented
+  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter.'
+  note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur.'
+
+pvbrain2/miscellaneous/ac_leakage/HD-T101/device_hd_t101.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/powermeter/ac/eastron/device_sdm.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/powermeter/ac/jsy/device_jsy1039.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Depends on the variant: RS485 version = RS485 converter; TTL version (e.g. JSY-MK-194T) = wired straight, no converter.'
+  note_fr: 'Selon la variante : version RS485 = convertisseur RS485 ; version TTL (ex. JSY-MK-194T) = câblage direct, sans convertisseur.'
+
+pvbrain2/powermeter/ac/jsy/device_jsy193.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Depends on the variant: RS485 version = RS485 converter; TTL version (e.g. JSY-MK-194T) = wired straight, no converter.'
+  note_fr: 'Selon la variante : version RS485 = convertisseur RS485 ; version TTL (ex. JSY-MK-194T) = câblage direct, sans convertisseur.'
+
+pvbrain2/powermeter/ac/jsy/device_jsy194.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Depends on the variant: RS485 version = RS485 converter; TTL version (e.g. JSY-MK-194T) = wired straight, no converter.'
+  note_fr: 'Selon la variante : version RS485 = convertisseur RS485 ; version TTL (ex. JSY-MK-194T) = câblage direct, sans convertisseur.'
+
+pvbrain2/powermeter/ac/jsy/device_jsy3xx.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Depends on the variant: RS485 version = RS485 converter; TTL version (e.g. JSY-MK-194T) = wired straight, no converter.'
+  note_fr: 'Selon la variante : version RS485 = convertisseur RS485 ; version TTL (ex. JSY-MK-194T) = câblage direct, sans convertisseur.'
+
+pvbrain2/powermeter/ac/peacefair/device_pzem004tv3.yaml:
+  converter: ttl_isolated
+  status: documented
+  note: 'PZEM-004T v3 is Modbus over TTL: UART isolator module provided with the PVbrain2, one per device.'
+  note_fr: 'Le PZEM-004T v3 est du Modbus sur TTL : module UART isolator fourni avec le PVbrain2, un par appareil.'
+
+pvbrain2/powermeter/ac/sinotimer/dds6619/device_dds6619.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/powermeter/ac/sinotimer/dts6619/device_dts6619.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/powermeter/dc/jsy/device_jsy231.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Depends on the variant: RS485 version = RS485 converter; TTL version (e.g. JSY-MK-194T) = wired straight, no converter.'
+  note_fr: 'Selon la variante : version RS485 = convertisseur RS485 ; version TTL (ex. JSY-MK-194T) = câblage direct, sans convertisseur.'
+
+pvbrain2/powermeter/dc/peacefair/device_pzemdc.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Depends on the variant: RS485 version = RS485 converter; TTL version (e.g. JSY-MK-194T) = wired straight, no converter.'
+  note_fr: 'Selon la variante : version RS485 = convertisseur RS485 ; version TTL (ex. JSY-MK-194T) = câblage direct, sans convertisseur.'
+
+pvbrain2/powermeter/dc/victron/device_smartshunt.yaml:
+  converter: ttl_isolated
+  status: documented
+  note: 'Victron VE.Direct: TTL through the UART isolator module provided with the PVbrain2. One per Victron device, one channel each.'
+  note_fr: 'Victron VE.Direct : TTL via le module UART isolator fourni avec le PVbrain2. Un par appareil Victron, un canal chacun.'
+
+pvbrain2/powermeter/dc/yambms/shunt_combine_Junctek_KHF_UART.yaml:
+  converter: ttl
+  status: to_confirm
+  note: 'TTL UART of the shunt wired straight to the channel terminal; check the voltage level of your model.'
+  note_fr: 'UART TTL du shunt relié directement au connecteur du canal ; vérifier le niveau de tension de votre modèle.'
+
+pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_UART.yaml:
+  converter: ttl_isolated
+  status: documented
+  note: 'Victron VE.Direct: TTL through the UART isolator module provided with the PVbrain2. One per Victron device, one channel each.'
+  note_fr: 'Victron VE.Direct : TTL via le module UART isolator fourni avec le PVbrain2. Un par appareil Victron, un canal chacun.'
+
+pvbrain2/powermeter/dc/yambms/shunt_combine_Victron_SmartShunt_UART_expander.yaml:
+  converter: ttl_isolated
+  status: documented
+  note: 'Victron VE.Direct: TTL through the UART isolator module provided with the PVbrain2. One per Victron device, one channel each.'
+  note_fr: 'Victron VE.Direct : TTL via le module UART isolator fourni avec le PVbrain2. Un par appareil Victron, un canal chacun.'
+
+pvbrain2/solar_charger/esmart3/device_esmart3.yaml:
+  converter: rs232
+  status: to_confirm
+  note: 'eSmart3 communication port: check whether it is RS232 or TTL on your model.'
+  note_fr: 'Port de communication de l''eSmart3 : vérifier s''il est en RS232 ou en TTL sur votre modèle.'
+
+pvbrain2/solar_charger/srne/device_srne.yaml:
+  converter: rs485
+  status: documented
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses.'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes.'
+
+pvbrain2/solar_charger/victron/device_smartsolar.yaml:
+  converter: ttl_isolated
+  status: documented
+  note: 'Victron VE.Direct: TTL through the UART isolator module provided with the PVbrain2. One per Victron device, one channel each.'
+  note_fr: 'Victron VE.Direct : TTL via le module UART isolator fourni avec le PVbrain2. Un par appareil Victron, un canal chacun.'
+
+pvbrain2/template/set_communication_for_pylontech/set_communication_for_pylontech.yaml:
+  converter: rs485
+  status: to_confirm
+  note: 'Check the port of the device.'
+  note_fr: 'Vérifier le port de l''appareil.'

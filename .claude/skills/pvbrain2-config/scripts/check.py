@@ -82,6 +82,16 @@ for key, pkg in conf.get('packages', {}).items():
         refs[item['path']] = str(pkg.get('ref', 'main'))
 
 
+BASE = 'pvbrain2/base/device_base.yaml'
+if BASE not in [path for path, _ in entries]:
+    errors.append(f'{BASE} is missing: it is mandatory (my_hours, my_minute, my_second, base of the board)')
+elif entries[0][0] != BASE:
+    warnings.append(f'{BASE} should be the first entry of files')
+for key, pkg in conf.get('packages', {}).items():
+    if isinstance(pkg, dict) and str(pkg.get('url', '')).endswith('/'):
+        warnings.append(f'package {key}: remove the trailing / of the url')
+
+
 def source(path):
     """Local file of a package, downloaded first when no repository folder was given."""
     if local:
