@@ -43,6 +43,16 @@ No clone is needed: ESPHome downloads the remote packages itself. Use the local 
 - `.claude/skills/pvbrain2-config/references/converters.yaml`: converter to install on the channel of each serial device, with its status.
 - `pvbrain2.yaml`: header to copy (substitutions, `esphome:` to `wifi:`).
 
+## RX/TX wiring rule (always state it, never mix the two cases)
+| Connector on the board | RX/TX between the board and the device |
+|:---|:---|
+| UART 0 to 7 (and 8 to 11 with the addon board): 4-pin JST, and RJ45 sockets 0, 3, 7 | NOT crossed: RX to RX, TX to TX (straight). Only RS485 uses A/B. |
+| The 3 physical UARTs `uart_esp_0..2` (3-pin connectors, column "UART ESP") | CROSSED: device TX on the board RX pin, device RX on the board TX pin. |
+
+Say which case applies for every device in the wiring table, and repeat the rule in the PDF (it does).
+
+**VCC supply jumper (UART 0 to 11):** next to each channel slot, a 4-pin jumper selects the voltage of the VCC pin of the 4-pin JST among 0V, 3.3V, 5V and 12V. It must match the converter module, and in general it also powers the device plugged on that JST (0V = no power). Known cases (also in `converters.yaml`): PZEM-004T v3 needs 5V; JK BMS (old and new) are already powered, so no jumper on the 4 pins (0V). For any other device, tell the user to check the voltage it needs (do not invent it). Repeat this in the PDF (it does).
+
 ## UART assignment
 Preferences, for a new file. If the user gives their own file or wiring, keep it and only mention what differs.
 - Prefer the WK2168 channels, `uart_${uart_hub_bus}_N` (N = 0..7; 8..11 only with the addon board), over the 3 physical
@@ -51,7 +61,7 @@ Preferences, for a new file. If the user gives their own file or wiring, keep it
   (baud rate in `uart_esp0_baudrate`).
 - LoRa RYLR998: the repository example uses a physical UART, `uart_esp_1`; keep it. The physical UART connectors are 3-pin
   (GND in the middle, the two outer pins marked with their GPIO number, see `base/device_uart_esp.yaml`) and carry no power: the module takes its
-  3V3 from a 3V3 pin on the left of the board. On these connectors TX and RX are crossed (device TX on the board RX pin, device RX on the board TX pin).
+  3V3 from a 3V3 pin on the left of the board. On these connectors TX and RX are crossed (see the RX/TX wiring rule above).
 - Another physical UART is acceptable only for a known exception or when no WK2168 channel is left; say why.
 - Place these first, so that other devices do not take their channel:
   - Deye or Voltronic / Axpert inverter: channel 0 (`uart_${uart_hub_bus}_0`), alone on its line, plugged in the dedicated RJ45 socket of UART0, Modbus address 1. With both, ask which one gets it.
@@ -73,7 +83,8 @@ shared with the two on-board SX1509 (0x3E, 0x3F). Packages take it through their
 ## Converters
 What to install on a channel (the PDF of step 8 states it for every channel used):
 - Victron VE.Direct (SmartShunt, SmartSolar, Multi RS), the old JK BMS (`device_jkbms`, UART) and PZEM-004T v3 (Modbus over TTL): TTL through the UART isolator
-  module provided with the PVbrain2, one per device.
+  module provided with the PVbrain2, one per device. The board provides only 4 of them: when the installation needs more,
+  say how many to buy in the wiring table (the PDF does it too).
 - Devices that also speak RS232 (Voltronic / Axpert, ANT BMS): one isolated RS232 converter per device.
 - Modbus RTU over RS485: an RS485 converter. It is a bus: several devices at the same baud rate can share it with distinct
   Modbus addresses (several SRNE on one line is fine). For an inverter (e.g. the Deye) recommend a dedicated converter.

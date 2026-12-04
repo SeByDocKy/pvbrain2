@@ -48,12 +48,13 @@ TXT = {
   addon_plan='UART extension addon plan (channels 8 to 11, silkscreen 1 to 4)',
   slot='slot', free='free', jst='JST 4 pins', jst_pins='VCC · RX/B · TX/A · GND', rj='RJ45 (serial only)',
   steps='How to wire', step1='1. Plug the converter of the table in the slot of the channel (colour of the plan).',
-  step2='2. Check the 3V3/5V jumper next to the slot: it must match the supply of the converter module.',
+  step2='2. Next to each slot (UART 0 to 11) a 4-pin jumper selects the voltage of the VCC pin: 0V, 3.3V, 5V or 12V. It must match the supply of the converter module, and in general it also lets you power the device plugged on the 4-pin JST of that channel (0V = no power). Check the voltage the device needs before connecting it: a wrong voltage can damage it.',
   step3='3. Plug the device cable on the 4-pin JST of the same channel (VCC, RX/B, TX/A, GND): for RS485 B goes on RX/B and A on TX/A. '
         'On channels 0, 3 and 7 the RJ45 socket can be used instead (e.g. Deye on channel 0).',
   nocross='Do NOT cross RX and TX: RX of the board to RX of the device, TX to TX.',
-  step5='<b>5. IMPORTANT, TTL / RS232 link on the 4-pin JST (isolated RS232 converter or UART isolator): do NOT cross RX and TX between the JST of the board and the device. Wire RX to RX and TX to TX,, straight. Only RS485 uses A/B.</b>',
+  step5='<b>5. IMPORTANT, TTL / RS232 link on the 4-pin JST (isolated RS232 converter or UART isolator): do NOT cross RX and TX between the JST of the board and the device. Wire RX to RX and TX to TX, straight. Only RS485 uses A/B.</b>',
   step4='4. Do not forget the baud rate of each channel in the substitutions (the table gives it).',
+  iso_more='<b>{n} UART isolator modules are needed but the PVbrain2 provides only 4: buy {m} more.</b>',
   shop='Shopping list', conv_h='Converter', qty='Quantity', none_used='No WK2168 channel is used: nothing to install.',
   chan='Channel by channel', heads=['Ch.', 'Devices', 'Converter to install', 'Baud', 'Notes'],
   nothing='nothing to install', confirm='(to confirm)', phys='Physical ESP32 UARTs',
@@ -100,12 +101,13 @@ TXT = {
   addon_plan="Plan de la carte d'extension UART (canaux 8 à 11, repères 1 à 4 sur la carte)",
   slot='emplacement', free='libre', jst='JST 4 broches', jst_pins='VCC · RX/B · TX/A · GND', rj='RJ45 (série uniquement)',
   steps='Comment câbler', step1="1. Enficher le convertisseur du tableau dans l'emplacement du canal (couleur du plan).",
-  step2="2. Vérifier le cavalier 3V3/5V à côté de l'emplacement : il doit correspondre à l'alimentation du module convertisseur.",
+  step2="2. À côté de chaque emplacement (UART 0 à 11), un cavalier à 4 broches choisit la tension de la broche VCC : 0V, 3,3V, 5V ou 12V. Il doit correspondre à l'alimentation du module convertisseur et, en général, il permet aussi d'alimenter l'appareil branché sur le JST 4 broches de ce canal (0V = pas d'alimentation). Vérifier la tension dont l'appareil a besoin avant de le brancher : une mauvaise tension peut l'endommager.",
   step3="3. Brancher le câble de l'appareil sur le JST 4 broches du même canal (VCC, RX/B, TX/A, GND) : en RS485, B va sur RX/B et A sur TX/A. "
         "Sur les canaux 0, 3 et 7, la prise RJ45 peut être utilisée à la place (ex. Deye sur le canal 0).",
   nocross="Ne PAS croiser RX et TX : RX de la carte sur RX de l'appareil, TX sur TX.",
   step5="<b>5. IMPORTANT, liaison TTL / RS232 sur le JST 4 broches (convertisseur RS232 isolé ou UART isolator) : ne PAS croiser RX et TX entre le JST de la carte et l'appareil. Brancher RX sur RX et TX sur TX, en direct. Seul le RS485 utilise A/B.</b>",
   step4='4. Ne pas oublier le débit de chaque canal dans les substitutions (le tableau le donne).',
+  iso_more="<b>{n} modules UART isolator sont nécessaires mais le PVbrain2 n'en fournit que 4 : en acheter {m} de plus.</b>",
   shop="Liste d'achat", conv_h='Convertisseur', qty='Quantité', none_used="Aucun canal WK2168 n'est utilisé : rien à installer.",
   chan='Canal par canal', heads=['Can.', 'Appareils', 'Convertisseur à installer', 'Débit', 'Notes'],
   nothing='rien à installer', confirm='(à confirmer)', phys='UART physiques de l\'ESP32',
@@ -375,6 +377,9 @@ def build(lang):
         tab.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, -1), base), ('FONTSIZE', (0, 0), (-1, -1), 8.5),
                                  ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e2e8f0')), ('GRID', (0, 0), (-1, -1), 0.4, colors.grey)]))
         out.append(tab)
+        n_iso = totals.get('ttl_isolated', 0)
+        if n_iso > 4:
+            out += [Spacer(1, 3), P(t['iso_more'].format(n=n_iso, m=n_iso - 4))]
     else:
         out.append(P(t['none_used']))
     out.append(P(t['chan'], h2))

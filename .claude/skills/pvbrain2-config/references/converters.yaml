@@ -43,14 +43,14 @@ pvbrain2/bms/jikong/device_JK-PB_RS485_sniffer.yaml:
 pvbrain2/bms/jikong/device_jkbms.yaml:
   converter: ttl_isolated
   status: documented
-  note: 'JK BMS (UART): TTL through the UART isolator module provided with the PVbrain2, one per device. The old JK BMS has no RJ45 port: wire it to the 4-pin JST only.'
-  note_fr: 'JK BMS (UART) : TTL via le module UART isolator fourni avec le PVbrain2, un par appareil. L''ancien JK BMS n''a pas de port RJ45 : le câbler uniquement sur le JST 4 broches.'
+  note: 'JK BMS (UART): TTL through the UART isolator module provided with the PVbrain2, one per device. The old JK BMS has no RJ45 port: wire it to the 4-pin JST only. The BMS is already powered: no jumper on the 4 VCC pins of the channel (0V).'
+  note_fr: 'JK BMS (UART) : TTL via le module UART isolator fourni avec le PVbrain2, un par appareil. L''ancien JK BMS n''a pas de port RJ45 : le câbler uniquement sur le JST 4 broches. Le BMS est déjà alimenté : pas de cavalier sur les 4 broches VCC du canal (0V).'
 
 pvbrain2/bms/jikong/device_jkpbbms.yaml:
   converter: rs485
   status: documented
-  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses. The JK PB BMS has an RJ45 port: it can plug in a board RJ45 socket (e.g. channel 7) and share the same Modbus bus.'
-  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes. Le JK PB BMS a un port RJ45 : il peut se brancher sur une prise RJ45 de la carte (ex. canal 7) et partager le même bus Modbus.'
+  note: 'Modbus RTU over RS485: RS485 converter on the channel. It is a bus: several devices at the same baud rate can share it with distinct Modbus addresses. The JK PB BMS has an RJ45 port: it can plug in a board RJ45 socket (e.g. channel 7) and share the same Modbus bus. The BMS is already powered: no jumper on the 4 VCC pins of the channel (0V).'
+  note_fr: 'Modbus RTU sur RS485 : convertisseur RS485 sur le canal. C''est un bus : plusieurs appareils au même débit peuvent le partager avec des adresses Modbus différentes. Le JK PB BMS a un port RJ45 : il peut se brancher sur une prise RJ45 de la carte (ex. canal 7) et partager le même bus Modbus. Le BMS est déjà alimenté : pas de cavalier sur les 4 broches VCC du canal (0V).'
 
 pvbrain2/bms/pace/device_pacebms.yaml:
   converter: rs485
@@ -223,8 +223,8 @@ pvbrain2/powermeter/ac/jsy/device_jsy3xx.yaml:
 pvbrain2/powermeter/ac/peacefair/device_pzem004tv3.yaml:
   converter: ttl_isolated
   status: documented
-  note: 'PZEM-004T v3 is Modbus over TTL: UART isolator module provided with the PVbrain2, one per device.'
-  note_fr: 'Le PZEM-004T v3 est du Modbus sur TTL : module UART isolator fourni avec le PVbrain2, un par appareil.'
+  note: 'PZEM-004T v3 is Modbus over TTL: UART isolator module provided with the PVbrain2, one per device. The PZEM must be supplied with 5V: put the VCC jumper of the channel on 5V.'
+  note_fr: 'Le PZEM-004T v3 est du Modbus sur TTL : module UART isolator fourni avec le PVbrain2, un par appareil. Le PZEM doit être alimenté en 5V : mettre le cavalier VCC du canal sur 5V.'
 
 pvbrain2/powermeter/ac/sinotimer/dds6619/device_dds6619.yaml:
   converter: rs485
