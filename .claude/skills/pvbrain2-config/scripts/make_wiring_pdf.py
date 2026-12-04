@@ -89,7 +89,7 @@ TXT = {
   r4='Always check wiring, baud rates and addresses before flashing.',
   mixed='WARNING: devices needing different converters share this channel: split them.',
   inv='Several devices share this bus including an inverter: a dedicated RS485 converter for the inverter (e.g. the Deye) is recommended.',
-  addr='Shared Modbus bus: the devices must have distinct Modbus addresses.', clip='Supplied clipped to the PVbrain2 PCB (detach them when you receive the board): the UART isolator modules (bottom edge) and the WK2168 extension board (right edge, only needed for channels 8-11).', rj_note='Use the dedicated RJ45 socket of UART{i} for this cable (it is wired to this channel).', rj_alone='Alone on its line: keep this channel for the inverter only.', rj_bus='Several devices share this line: daisy-chain them on the same A/B pair, each with its own Modbus address.',
+  addr='Shared Modbus bus: the devices must have distinct Modbus addresses.', clip='Supplied clipped to the PVbrain2 PCB (detach them when you receive the board): the UART isolator modules (bottom edge) and the WK2168 extension board (right edge, only needed for channels 8-11).', rj_note='Use the dedicated RJ45 socket of UART{i} for this cable (it is wired to this channel).', rj_alone='Alone on its line: keep this channel for the inverter only.', rj_pins='On the RJ45, RS485 uses pin 1 = B and pin 2 = A.', rj_jump='UART0: to use its RJ45 socket, put 2 jumpers above it, 1 to 1 and 2 to 2 (this links A and B to the RJ45).', rj_deye='Deye: plug the inverter into this RJ45 socket with a straight Ethernet cable (not crossed).', deye_iso='Deye: use an isolated RS485 converter.', rj_volt='Voltronic / Axpert on UART0: plug the inverter into the RJ45 socket of UART0 with a straight Ethernet cable (not crossed) and put 3 jumpers above the socket: GND to GND, 1 to 1 and 2 to 2. Isolated RS232 converter required.', rj_bus='Several devices share this line: daisy-chain them on the same A/B pair, each with its own Modbus address.',
   names={'rs485': 'RS485 converter (bus)', 'rs232': 'Isolated RS232 converter (one per device)', 'ttl_isolated': 'UART isolator module (provided)',
          'ttl': 'none: TTL wired straight', 'none': 'none'},
   short={'rs485': 'RS485', 'rs232': 'RS232 isolated', 'ttl_isolated': 'UART isolator', 'ttl': 'TTL direct', 'none': ''},
@@ -142,7 +142,7 @@ TXT = {
   r4='Toujours vérifier le câblage, les débits et les adresses avant de flasher.',
   mixed='ATTENTION : des appareils demandant des convertisseurs différents partagent ce canal : les séparer.',
   inv="Plusieurs appareils partagent ce bus dont un onduleur : un convertisseur RS485 dédié à l'onduleur (ex. le Deye) est recommandé.",
-  addr='Bus Modbus partagé : les appareils doivent avoir des adresses Modbus différentes.', clip="Fournis clipsés au PCB PVbrain2 (à détacher à la réception de la carte) : les modules UART isolator (bord bas) et la carte d'extension WK2168 (bord droit, utile seulement pour les canaux 8 à 11).", rj_note='Utiliser la prise RJ45 dédiée de l\'UART{i} pour ce câble (elle est reliée à ce canal).', rj_alone='Seul sur sa ligne : réserver ce canal à l\'onduleur.', rj_bus='Plusieurs appareils partagent cette ligne : les chaîner sur la même paire A/B, chacun avec sa propre adresse Modbus.',
+  addr='Bus Modbus partagé : les appareils doivent avoir des adresses Modbus différentes.', clip="Fournis clipsés au PCB PVbrain2 (à détacher à la réception de la carte) : les modules UART isolator (bord bas) et la carte d'extension WK2168 (bord droit, utile seulement pour les canaux 8 à 11).", rj_note='Utiliser la prise RJ45 dédiée de l\'UART{i} pour ce câble (elle est reliée à ce canal).', rj_pins='Sur le RJ45, le RS485 utilise la broche 1 = B et la broche 2 = A.', rj_jump="UART0 : pour utiliser sa prise RJ45, mettre 2 jumpers au-dessus, 1 sur 1 et 2 sur 2 (cela relie A et B au RJ45).", rj_deye='Deye : brancher l\'onduleur sur cette prise RJ45 avec un câble Ethernet droit (non croisé).', deye_iso='Deye : utiliser un convertisseur RS485 isolé.', rj_volt="Voltronic / Axpert sur l'UART0 : brancher l'onduleur sur la prise RJ45 de l'UART0 avec un câble Ethernet droit (non croisé) et mettre 3 jumpers au-dessus de la prise : GND sur GND, 1 sur 1 et 2 sur 2. Convertisseur RS232 isolé nécessaire.", rj_alone='Seul sur sa ligne : réserver ce canal à l\'onduleur.', rj_bus='Plusieurs appareils partagent cette ligne : les chaîner sur la même paire A/B, chacun avec sa propre adresse Modbus.',
   names={'rs485': 'Convertisseur RS485 (bus)', 'rs232': 'Convertisseur RS232 isolé (un par appareil)', 'ttl_isolated': 'Module UART isolator (fourni)',
          'ttl': 'aucun : TTL en direct', 'none': 'aucun'},
   short={'rs485': 'RS485', 'rs232': 'RS232 isolé', 'ttl_isolated': 'UART isolator', 'ttl': 'TTL direct', 'none': ''},
@@ -356,10 +356,19 @@ def build(lang):
         kind, status, notes, bauds = decide(items, t)
         if i in (0, 3, 7) and kind == 'rs485':
             notes.append(t['rj_note'].format(i=i))
+            notes.append(t['rj_pins'])
+            if i == 0:
+                notes.append(t['rj_jump'])
+            if any('/inverter/deye/' in p for p, _ in items):
+                notes.append(t['rj_deye'])
             if any('/inverter/' in p for p, _ in items) and len(items) == 1:
                 notes.append(t['rj_alone'])
             elif len(items) > 1:
                 notes.append(t['rj_bus'])
+        if kind == 'rs485' and any('/inverter/deye/' in p for p, _ in items):
+            notes.append(t['deye_iso'])
+        if i == 0 and kind == 'rs232' and any('/inverter/voltronic/' in p for p, _ in items):
+            notes.append(t['rj_volt'])
         if kind in ('rs232', 'ttl_isolated'):
             notes.append(t['nocross'])
         totals[kind] = totals.get(kind, 0) + 1

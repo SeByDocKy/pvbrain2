@@ -64,7 +64,8 @@ Preferences, for a new file. If the user gives their own file or wiring, keep it
   3V3 from a 3V3 pin on the left of the board. On these connectors TX and RX are crossed (see the RX/TX wiring rule above).
 - Another physical UART is acceptable only for a known exception or when no WK2168 channel is left; say why.
 - Place these first, so that other devices do not take their channel:
-  - Deye or Voltronic / Axpert inverter: channel 0 (`uart_${uart_hub_bus}_0`), alone on its line, plugged in the dedicated RJ45 socket of UART0, Modbus address 1. With both, ask which one gets it.
+  - Deye or Voltronic / Axpert inverter: channel 0 (`uart_${uart_hub_bus}_0`), alone on its line, plugged in the dedicated RJ45 socket of UART0, Modbus address 1. A Deye plugs straight into that socket with a straight Ethernet cable (not crossed); on the RJ45, RS485 uses pin 1 = B and pin 2 = A. To use the RJ45 of UART0, 2 jumpers must be placed above that socket, 1 to 1 and 2 to 2 (they link A and B to the RJ45); say so in the wiring table and the PDF does.
+    A Voltronic / Axpert on UART0 also plugs into that RJ45 socket with a straight Ethernet cable (not crossed), with an isolated RS232 converter and 3 jumpers above the socket (GND to GND, 1 to 1, 2 to 2). With both, ask which one gets it.
   - SRNE solar charger: channel 3 (`uart_${uart_hub_bus}_3`); several SRNE share this one Modbus line with distinct addresses (RJ45 socket of UART3).
   The board has RJ45 sockets wired to channels 0, 3 and 7: on 0 (Deye) and 3 (SRNE) the inverter or charger cable plugs
   straight into the board. Say so in the wiring table. (RJ45 is only the connector here, not an Ethernet network.) Only devices with an RJ45 port use it: the old JK BMS (`device_jkbms`) has none and is wired to the 4-pin JST; the newer JK PB BMS (`device_jkpbbms`, RS485) has one and may share a Modbus bus, e.g. on the RJ45 of channel 7.
@@ -87,7 +88,7 @@ What to install on a channel (the PDF of step 8 states it for every channel used
   say how many to buy in the wiring table (the PDF does it too).
 - Devices that also speak RS232 (Voltronic / Axpert, ANT BMS): one isolated RS232 converter per device.
 - Modbus RTU over RS485: an RS485 converter. It is a bus: several devices at the same baud rate can share it with distinct
-  Modbus addresses (several SRNE on one line is fine). For an inverter (e.g. the Deye) recommend a dedicated converter.
+  Modbus addresses (several SRNE on one line is fine). For an inverter (e.g. the Deye) recommend a dedicated converter, and for the Deye an isolated RS485 converter.
 - Anything else: see `converters.yaml`; a `to_confirm` entry is never presented as certain.
 
 ## Steps
