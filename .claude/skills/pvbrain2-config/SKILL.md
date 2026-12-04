@@ -51,7 +51,7 @@ Preferences, for a new file. If the user gives their own file or wiring, keep it
   (baud rate in `uart_esp0_baudrate`).
 - LoRa RYLR998: the repository example uses a physical UART, `uart_esp_1`; keep it. The physical UART connectors are 3-pin
   (GND in the middle, the two outer pins marked with their GPIO number, see `base/device_uart_esp.yaml`) and carry no power: the module takes its
-  3V3 from a 3V3 pin on the left of the board.
+  3V3 from a 3V3 pin on the left of the board. On these connectors TX and RX are crossed (device TX on the board RX pin, device RX on the board TX pin).
 - Another physical UART is acceptable only for a known exception or when no WK2168 channel is left; say why.
 - Place these first, so that other devices do not take their channel:
   - Deye or Voltronic / Axpert inverter: channel 0 (`uart_${uart_hub_bus}_0`), alone on its line, plugged in the dedicated RJ45 socket of UART0, Modbus address 1. With both, ask which one gets it.
@@ -72,9 +72,9 @@ shared with the two on-board SX1509 (0x3E, 0x3F). Packages take it through their
 
 ## Converters
 What to install on a channel (the PDF of step 8 states it for every channel used):
-- Victron VE.Direct (SmartShunt, SmartSolar, Multi RS) and PZEM-004T v3 (Modbus over TTL): TTL through the UART isolator
+- Victron VE.Direct (SmartShunt, SmartSolar, Multi RS), the old JK BMS (`device_jkbms`, UART) and PZEM-004T v3 (Modbus over TTL): TTL through the UART isolator
   module provided with the PVbrain2, one per device.
-- Devices that also speak RS232 (Voltronic / Axpert, JK BMS, ANT BMS): one isolated RS232 converter per device.
+- Devices that also speak RS232 (Voltronic / Axpert, ANT BMS): one isolated RS232 converter per device.
 - Modbus RTU over RS485: an RS485 converter. It is a bus: several devices at the same baud rate can share it with distinct
   Modbus addresses (several SRNE on one line is fine). For an inverter (e.g. the Deye) recommend a dedicated converter.
 - Anything else: see `converters.yaml`; a `to_confirm` entry is never presented as certain.
@@ -101,7 +101,7 @@ What to install on a channel (the PDF of step 8 states it for every channel used
    - the converter to install (RS485, RS232, UART isolator, none) on each channel `uart_${uart_hub_bus}_0` to `_7` (`_8` to `_11` only if the file
      has the `device_wk2168_addon_spi.yaml` package), with a plan of the board (slot, 4-pin JST and RJ45 of each channel) and a shopping list;
    - the 3 physical ESP32 UART connectors (column "UART ESP", right edge): 3 pins, GND in the middle, outer pins marked with their GPIO number
-     (functions in `base/device_uart_esp.yaml`), no power on them (a RYLR998 takes its 3V3 from a 3V3 pin on the left of the board);
+     (functions in `base/device_uart_esp.yaml`), no power on them (a RYLR998 takes its 3V3 from a 3V3 pin on the left of the board); here TX and RX ARE crossed (device TX on the board RX pin, device RX on the board TX pin), unlike the 4-pin JST of the WK2168 channels;
    - the I2C connectors (column "I2C 0", GND, 3V3, SCL, SDA): each module with its address (a GP8403 is shown as the module, with the LSA on its
      outputs), address conflicts, and the SX1509 on board;
    - the warning, in a step and in the notes of each RS232 / UART isolator channel, that on the 4-pin JST of a TTL or RS232 link RX and TX are

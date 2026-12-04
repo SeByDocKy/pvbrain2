@@ -62,7 +62,7 @@ TXT = {
   tc='A "to confirm" converter is deduced from the protocol or the manual, not from the repository: check the port and the voltage level of your own device.',
   rem='Reminders',
   r1='Modbus RTU over RS485 is a bus: several devices at the same baud rate can share one converter with distinct addresses (e.g. several SRNE on one line), but an inverter such as the Deye is better on a dedicated converter.',
-  r2='Isolated converters (RS232 for Voltronic/Axpert, JK BMS, ANT BMS; UART isolator for Victron VE.Direct and PZEM-004T v3) are one per device.',
+  r2='Isolated converters (RS232 for Voltronic/Axpert, ANT BMS; UART isolator for JK BMS, Victron VE.Direct and PZEM-004T v3) are one per device.',
   r3='Teleinfo / Linky does not work on a WK2168 channel: it uses a physical ESP32 UART.',
   inst_h='Install ESPHome and flash the board',
   inst0='The easiest way is the ESPHome Device Builder desktop app (Windows 10/11, macOS, Linux): download it, run the installer, nothing else to install by hand. Official page: https://esphome.io/install/ (desktop app: https://desktop.esphome.io/). With Home Assistant you can instead install the ESPHome Device Builder app from Settings, Apps.',
@@ -73,6 +73,8 @@ TXT = {
   inst5='5. Do the wiring of this sheet with the board powered off, then power it on and check the logs.',
   esp_h='Physical ESP32 UARTs (vertical column of connectors on the right edge of the board)',
   esp_note='Three 3-pin connectors "UART ESP", wired straight to the ESP32-S3 (no WK2168), TX and RX at 3.3 V. GND is the middle pin; the two outer pins are marked with their GPIO number on the board (the function of each GPIO is given in base/device_uart_esp.yaml: TX/RX as in the plan below). These connectors carry no power: supply the module (e.g. 3.3 V for the RYLR998 LoRa module) from one of the 3V3 pins located on the left of the board (a future revision of the board will have 4-pin connectors including VCC).',
+  esp_cross='IMPORTANT: on the UART ESP connectors, DO cross TX and RX (unlike the 4-pin JST of the WK2168 channels): TX of the device on the RX pin of the board, RX of the device on the TX pin of the board.',
+  esp_cross_short='Cross TX and RX.',
   esp_free='free', esp_dev='Device', esp_conv='Connection',
   esp_direct='Direct TTL 3.3 V, no converter on the board side.',
   i2c_h='I2C connectors (vertical column, silkscreen "I2C 0")',
@@ -112,7 +114,7 @@ TXT = {
   tc='Un convertisseur « à confirmer » est déduit du protocole ou de la notice, pas du dépôt : vérifier le port et le niveau de tension de votre appareil.',
   rem='Rappels',
   r1="Le Modbus RTU sur RS485 est un bus : plusieurs appareils au même débit peuvent partager un convertisseur avec des adresses différentes (ex. plusieurs SRNE sur une ligne), mais un onduleur comme le Deye est mieux sur un convertisseur dédié.",
-  r2="Les convertisseurs isolés (RS232 pour Voltronic/Axpert, JK BMS, ANT BMS ; UART isolator pour Victron VE.Direct et PZEM-004T v3) sont un par appareil.",
+  r2="Les convertisseurs isolés (RS232 pour Voltronic/Axpert, ANT BMS ; UART isolator pour JK BMS, Victron VE.Direct et PZEM-004T v3) sont un par appareil.",
   r3="La téléinfo / Linky ne fonctionne pas sur un canal WK2168 : elle utilise un UART physique de l'ESP32.",
   inst_h='Installer ESPHome et flasher la carte',
   inst0="Le plus simple est l'application de bureau ESPHome Device Builder (Windows 10/11, macOS, Linux) : la télécharger, lancer l'installeur, rien d'autre à installer à la main. Page officielle : https://esphome.io/install/ (application de bureau : https://desktop.esphome.io/). Avec Home Assistant, on peut plutôt installer l'application ESPHome Device Builder depuis Paramètres, Applications.",
@@ -123,6 +125,8 @@ TXT = {
   inst5='5. Faire le câblage de cette fiche carte hors tension, puis la mettre sous tension et vérifier les logs.',
   esp_h="UART physiques de l'ESP32 (colonne verticale de connecteurs sur le bord droit de la carte)",
   esp_note="Trois connecteurs 3 broches « UART ESP », reliés directement à l'ESP32-S3 (sans WK2168), TX et RX en 3,3 V. Le GND est la broche du milieu ; les deux broches extérieures portent le numéro de GPIO sérigraphié sur la carte (la fonction de chaque GPIO est donnée dans base/device_uart_esp.yaml : TX/RX comme sur le plan ci-dessous). Ces connecteurs n'apportent pas l'alimentation : alimenter le module (par exemple en 3,3 V pour le module LoRa RYLR998) depuis l'une des broches 3V3 situées à gauche de la carte (une future évolution de la carte aura des connecteurs 4 broches incluant le VCC).",
+  esp_cross="IMPORTANT : sur les connecteurs UART ESP, il FAUT croiser TX et RX (contrairement au JST 4 broches des canaux WK2168) : TX de l'appareil sur la broche RX de la carte, RX de l'appareil sur la broche TX de la carte.",
+  esp_cross_short='Croiser TX et RX.',
   esp_free='libre', esp_dev='Appareil', esp_conv='Liaison',
   esp_direct='TTL 3,3 V direct, pas de convertisseur côté carte.',
   i2c_h='Connecteurs I2C (colonne verticale, sérigraphie « I2C 0 »)',
@@ -301,7 +305,7 @@ def i2c_outputs(path, vs):
 
 
 def extra_sections(t):
-    out = [P(t['esp_h'], h2), P(t['esp_note'], small)]
+    out = [P(t['esp_h'], h2), P(t['esp_note'], small), P('<b>' + esc(t['esp_cross']) + '</b>', small)]
     rows = []
     for i in range(3):
         items = used.get(('esp', i), [])
@@ -309,7 +313,7 @@ def extra_sections(t):
         rows.append((f'uart_esp_{i}  (TX {tx} / RX {rx})', ', '.join(name_of(p, v) for p, v in items) if items else t['esp_free'], bool(items),
                      (f'RX {rx[4:]}', 'GND', f'TX {tx[4:]}')))
     out += [column_plan(t, 'UART ESP', rows, ())]
-    notes = [f'<b>uart_esp_{i}</b>: {esc(" ".join(decide(used[("esp", i)], t)[2]))}' for i in range(3) if used.get(('esp', i))]
+    notes = [f'<b>uart_esp_{i}</b>: {esc(" ".join(decide(used[("esp", i)], t)[2]))} <b>{esc(t["esp_cross_short"])}</b>' for i in range(3) if used.get(('esp', i))]
     out += [P(n, small) for n in notes]
     out += [P(t['i2c_h'], h2), P(t['i2c_note'], small)]
     chips = sorted(i2c_devices.items(), key=lambda kv: kv[0][1])

@@ -41,10 +41,10 @@ pvbrain2/bms/jikong/device_JK-PB_RS485_sniffer.yaml:
   note_fr: 'Vérifier le port de l''appareil.'
 
 pvbrain2/bms/jikong/device_jkbms.yaml:
-  converter: rs232
+  converter: ttl_isolated
   status: documented
-  note: 'Isolated RS232 converter, one per device (never shared). The device also speaks RS232. The old JK BMS has no RJ45 port: wire it to the 4-pin JST only.'
-  note_fr: 'Convertisseur RS232 isolé, un par appareil (jamais partagé). L''appareil communique aussi en RS232. L''ancien JK BMS n''a pas de port RJ45 : le câbler uniquement sur le JST 4 broches.'
+  note: 'JK BMS (UART): TTL through the UART isolator module provided with the PVbrain2, one per device. The old JK BMS has no RJ45 port: wire it to the 4-pin JST only.'
+  note_fr: 'JK BMS (UART) : TTL via le module UART isolator fourni avec le PVbrain2, un par appareil. L''ancien JK BMS n''a pas de port RJ45 : le câbler uniquement sur le JST 4 broches.'
 
 pvbrain2/bms/jikong/device_jkpbbms.yaml:
   converter: rs485
@@ -175,13 +175,13 @@ pvbrain2/inverter/voltronic/device_axpert_max_new.yaml:
 pvbrain2/lora/reyax/device_rylr998.yaml:
   converter: none
   status: documented
-  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter. Power it from a 3V3 pin on the left of the board (the 3-pin connector has no VCC).'
+  note: '3.3 V TTL module connected directly to the physical ESP UART (uart_esp_1). No converter. Power it from a 3V3 pin on the left of the board (the 3-pin connector has no VCC).'
   note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur. L''alimenter depuis une broche 3V3 à gauche de la carte (le connecteur 3 broches n''a pas de VCC).'
 
 pvbrain2/lora/reyax/device_rylr998_basic.yaml:
   converter: none
   status: documented
-  note: '3.3 V TTL module wired straight to the physical ESP UART (uart_esp_1). No converter. Power it from a 3V3 pin on the left of the board (the 3-pin connector has no VCC).'
+  note: '3.3 V TTL module connected directly to the physical ESP UART (uart_esp_1). No converter. Power it from a 3V3 pin on the left of the board (the 3-pin connector has no VCC).'
   note_fr: 'Module TTL 3,3 V relié directement à l''UART physique de l''ESP (uart_esp_1). Aucun convertisseur. L''alimenter depuis une broche 3V3 à gauche de la carte (le connecteur 3 broches n''a pas de VCC).'
 
 pvbrain2/miscellaneous/ac_leakage/HD-T101/device_hd_t101.yaml:
