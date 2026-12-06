@@ -72,9 +72,9 @@ modbus_controller:
     # offline_skip_updates: 5
 
 srne:
-  id: ${solar_charger_id}
-  modbus_controller_id: ${solar_charger_name}_modbus_controller_fast
-  slow_modbus_controller_id: ${solar_charger_name}_modbus_controller_slow
+  - id: ${solar_charger_id}
+    modbus_controller_id: ${solar_charger_name}_modbus_controller_fast
+    slow_modbus_controller_id: ${solar_charger_name}_modbus_controller_slow
 
 sensor:
 
