@@ -1,0 +1,741 @@
+# ─────────────────────────────────────────────────────────────
+#  SRNE Solar Charger – native ESPHome component `srne`
+#  Replaces the modbus_controller based package (v1.1.2)
+#
+#   • hub `srne` on top of two modbus_controller:
+#       fast : PV / battery / load measurements, charging mode,
+#              errors, load switch   (0x0100-0x010A, 0x0120-0x0122)
+#       slow : system information, statistics of the day, history,
+#              battery parameters, load working mode
+#              (0x000A-0x001A, 0x010B-0x011E, 0xE001-0xE01D)
+#   • battery coefficient, voltage numbers limits, batch write of
+#     0xE005-0xE00E, load on/off sequence, errors texts, charging
+#     power and PV/battery ratio are handled by the component
+#     (no globals / scripts / template numbers anymore)
+#   • kept here: yesterday globals, total_daily_energy sensors
+#
+#  Substitutions to provide:
+#   solar_charger_name, solar_charger_modbus_id,
+#   solar_charger_modbus_address, solar_charger_update_interval_fast,
+#   solar_charger_update_interval_slow, solar_charger_template_update,
+#   my_hours, my_minute, my_second
+# ─────────────────────────────────────────────────────────────
+# Updated : 2026.12.06
+# Version : 2.0.0
+# GitHub  : https://github.com/SeByDocKy/pvbrain2
+
+external_components:
+  - source: github://SeByDocKy/myESPhome
+    components: [srne]
+    refresh: 0s
+
+time:
+  - platform: homeassistant #sntp
+    id: !extend my_time
+    on_time:
+      - seconds: ${my_second}
+        minutes: ${my_minute}
+        hours: ${my_hours}
+        then:
+          - globals.set:
+              id: ${solar_charger_name}_pv_energy_yesterday_global
+              value: !lambda return ( id(${solar_charger_name}_pv_energy_yesterday_global) =  float( id(${solar_charger_name}_pv_energy_today).state) );
+
+          - globals.set:
+              id: ${solar_charger_name}_battery_charging_energy_yesterday_global
+              value: !lambda return ( id(${solar_charger_name}_battery_charging_energy_yesterday_global) =  float( id(${solar_charger_name}_battery_charging_energy_today).state) );
+
+globals:
+  - id: ${solar_charger_name}_pv_energy_yesterday_global
+    type: float
+    restore_value: yes
+
+  - id: ${solar_charger_name}_battery_charging_energy_yesterday_global
+    type: float
+    restore_value: yes
+
+modbus_controller:
+  - id: ${solar_charger_name}_modbus_controller_fast
+    address: ${solar_charger_modbus_address}
+    modbus_id: ${solar_charger_modbus_id}
+    setup_priority: -10
+    update_interval: ${solar_charger_update_interval_fast}
+    # max_cmd_retries: 1        # default 4: a dead device would block the bus much longer
+    # offline_skip_updates: 5   # re-probe every (5+1) x update_interval
+
+  - id: ${solar_charger_name}_modbus_controller_slow
+    address: ${solar_charger_modbus_address}
+    modbus_id: ${solar_charger_modbus_id}
+    setup_priority: -10
+    update_interval: ${solar_charger_update_interval_slow}
+    # max_cmd_retries: 1
+    # offline_skip_updates: 5
+
+srne:
+  id: ${solar_charger_name}_srne
+  modbus_controller_id: ${solar_charger_name}_modbus_controller_fast
+  slow_modbus_controller_id: ${solar_charger_name}_modbus_controller_slow
+
+sensor:
+
+        #################### System informations ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    max_voltage_supported:
+      id: ${solar_charger_name}_max_voltage_supported
+      name: ${name}_${solar_charger_name}_max_voltage_supported
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    rated_charging_current:
+      id: ${solar_charger_name}_rated_charging_current
+      name: ${name}_${solar_charger_name}_rated_charging_current
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    rated_discharging_current:
+      id: ${solar_charger_name}_rated_discharging_current
+      name: ${name}_${solar_charger_name}_rated_discharging_current
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    software_version:
+      id: ${solar_charger_name}_software_version
+      name: ${name}_${solar_charger_name}_software_version
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    hardware_version:
+      id: ${solar_charger_name}_hardware_version
+      name: ${name}_${solar_charger_name}_hardware_version
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    product_serial_number:
+      id: ${solar_charger_name}_product_serial_number
+      name: ${name}_${solar_charger_name}_product_serial_number
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    modbus_address:
+      id: ${solar_charger_name}_modbus_address
+      name: ${name}_${solar_charger_name}_modbus_address
+
+        #################### Controller dynamic information ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_soc:
+      id: ${solar_charger_name}_battery_soc
+      name: ${name}_${solar_charger_name}_battery_soc
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_voltage:
+      id: ${solar_charger_name}_battery_voltage
+      name: ${name}_${solar_charger_name}_battery_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    charging_current:
+      id: ${solar_charger_name}_charging_current
+      name: ${name}_${solar_charger_name}_charging_current
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_coefficient:
+      id: ${solar_charger_name}_battery_coefficient
+      name: ${name}_${solar_charger_name}_battery_coefficient
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    charging_power:
+      id: ${solar_charger_name}_charging_power
+      name: ${name}_${solar_charger_name}_charging_power
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    pv_battery_ratio:
+      id: ${solar_charger_name}_pv_battery_ratio
+      name: ${name}_${solar_charger_name}_pv_battery_ratio
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    device_temperature:
+      id: ${solar_charger_name}_device_temperature
+      name: ${name}_${solar_charger_name}_device_temperature
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_temperature:
+      id: ${solar_charger_name}_battery_temperature
+      name: ${name}_${solar_charger_name}_battery_temperature
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_dc_voltage:
+      id: ${solar_charger_name}_load_dc_voltage
+      name: ${name}_${solar_charger_name}_load_dc_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_dc_current:
+      id: ${solar_charger_name}_load_dc_current
+      name: ${name}_${solar_charger_name}_load_dc_current
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_dc_power:
+      id: ${solar_charger_name}_load_dc_power
+      name: ${name}_${solar_charger_name}_load_dc_power
+
+        #################### Solar panel informations ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    pv_voltage:
+      id: ${solar_charger_name}_pv_voltage
+      name: ${name}_${solar_charger_name}_pv_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    pv_current:
+      id: ${solar_charger_name}_pv_current
+      name: ${name}_${solar_charger_name}_pv_current
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    pv_power:
+      id: ${solar_charger_name}_pv_power
+      name: ${name}_${solar_charger_name}_pv_power
+
+        #################### Battery statistics ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_minimum_voltage_today:
+      id: ${solar_charger_name}_battery_minimum_voltage_today
+      name: ${name}_${solar_charger_name}_battery_minimum_voltage_today
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_maximum_voltage_today:
+      id: ${solar_charger_name}_battery_maximum_voltage_today
+      name: ${name}_${solar_charger_name}_battery_maximum_voltage_today
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_maximum_charging_current_today:
+      id: ${solar_charger_name}_battery_maximum_charging_current_today
+      name: ${name}_${solar_charger_name}_battery_maximum_charging_current_today
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_maximum_discharging_current_today:
+      id: ${solar_charger_name}_battery_maximum_discharging_current_today
+      name: ${name}_${solar_charger_name}_battery_maximum_discharging_current_today
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_maximum_charging_power_current_today:
+      id: ${solar_charger_name}_battery_maximum_charging_power_current_today
+      name: ${name}_${solar_charger_name}_battery_maximum_charging_power_current_today
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_maximum_discharging_power_current_today:
+      id: ${solar_charger_name}_battery_maximum_discharging_power_current_today
+      name: ${name}_${solar_charger_name}_battery_maximum_discharging_power_current_today
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    energy_generation_today:
+      id: ${solar_charger_name}_energy_generation_today
+      name: ${name}_${solar_charger_name}_energy_generation_today
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    energy_consumption_today:
+      id: ${solar_charger_name}_energy_consumption_today
+      name: ${name}_${solar_charger_name}_energy_consumption_today
+
+        #################### Historical data information ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    total_number_operating_day:
+      id: ${solar_charger_name}_total_number_operating_day
+      name: ${name}_${solar_charger_name}_total_number_operating_day
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    total_number_battery_overdischarge:
+      id: ${solar_charger_name}_total_number_battery_overdischarge
+      name: ${name}_${solar_charger_name}_total_number_battery_overdischarge
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    total_number_battery_fullcharge:
+      id: ${solar_charger_name}_total_number_battery_fullcharge
+      name: ${name}_${solar_charger_name}_total_number_battery_fullcharge
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    total_charging_ah_battery:
+      id: ${solar_charger_name}_total_charging_ah_battery
+      name: ${name}_${solar_charger_name}_total_charging_ah_battery
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    total_discharging_ah_battery:
+      id: ${solar_charger_name}_total_discharging_ah_battery
+      name: ${name}_${solar_charger_name}_total_discharging_ah_battery
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    energy_generation_total:
+      id: ${solar_charger_name}_energy_generation_total
+      name: ${name}_${solar_charger_name}_energy_generation_total
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    energy_consumption_total:
+      id: ${solar_charger_name}_energy_consumption_total
+      name: ${name}_${solar_charger_name}_energy_consumption_total
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    warnings_and_errors_hi:
+      id: ${solar_charger_name}_warnings_and_errors_hi
+      name: ${name}_${solar_charger_name}_warnings_and_errors_hi
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    warnings_and_errors_low:
+      id: ${solar_charger_name}_warnings_and_errors_low
+      name: ${name}_${solar_charger_name}_warnings_and_errors_low
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    street_brightness_level:
+      id: ${solar_charger_name}_street_brightness_level
+      name: ${name}_${solar_charger_name}_street_brightness_level
+
+        #################### Battery parameters ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    charging_current_limit:
+      id: ${solar_charger_name}_charging_current_limit
+      name: ${name}_${solar_charger_name}_charging_current_limit
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_capacity:
+      id: ${solar_charger_name}_battery_capacity
+      name: ${name}_${solar_charger_name}_battery_capacity
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_voltage_setting:
+      id: ${solar_charger_name}_battery_voltage_setting
+      name: ${name}_${solar_charger_name}_battery_voltage_setting
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_voltage_recognized:
+      id: ${solar_charger_name}_battery_voltage_recognized
+      name: ${name}_${solar_charger_name}_battery_voltage_recognized
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_type:
+      id: ${solar_charger_name}_battery_type
+      name: ${name}_${solar_charger_name}_battery_type
+
+        #################### Battery voltages ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    over_voltage_threshold:
+      id: ${solar_charger_name}_over_voltage_threshold
+      name: ${name}_${solar_charger_name}_over_voltage_threshold
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    charging_voltage_limit:
+      id: ${solar_charger_name}_charging_voltage_limit
+      name: ${name}_${solar_charger_name}_charging_voltage_limit
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    equalizing_charge_voltage:
+      id: ${solar_charger_name}_equalizing_charge_voltage
+      name: ${name}_${solar_charger_name}_equalizing_charge_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    boost_voltage:
+      id: ${solar_charger_name}_boost_voltage
+      name: ${name}_${solar_charger_name}_boost_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    float_voltage:
+      id: ${solar_charger_name}_float_voltage
+      name: ${name}_${solar_charger_name}_float_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    boost_charging_recovery_voltage:
+      id: ${solar_charger_name}_boost_charging_recovery_voltage
+      name: ${name}_${solar_charger_name}_boost_charging_recovery_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    over_discharge_recovery_voltage:
+      id: ${solar_charger_name}_over_discharge_recovery_voltage
+      name: ${name}_${solar_charger_name}_over_discharge_recovery_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    under_voltage_warning:
+      id: ${solar_charger_name}_under_voltage_warning
+      name: ${name}_${solar_charger_name}_under_voltage_warning
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    over_discharge_voltage:
+      id: ${solar_charger_name}_over_discharge_voltage
+      name: ${name}_${solar_charger_name}_over_discharge_voltage
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    discharge_limit_voltage:
+      id: ${solar_charger_name}_discharge_limit_voltage
+      name: ${name}_${solar_charger_name}_discharge_limit_voltage
+
+        #################### Delay ##################
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    overdischarge_time_delay:
+      id: ${solar_charger_name}_overdischarge_time_delay
+      name: ${name}_${solar_charger_name}_overdischarge_time_delay
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    equalizing_charging_time:
+      id: ${solar_charger_name}_equalizing_charging_time
+      name: ${name}_${solar_charger_name}_equalizing_charging_time
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    boost_charging_time:
+      id: ${solar_charger_name}_boost_charging_time
+      name: ${name}_${solar_charger_name}_boost_charging_time
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    equalizing_charging_interval:
+      id: ${solar_charger_name}_equalizing_charging_interval
+      name: ${name}_${solar_charger_name}_equalizing_charging_interval
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    temperature_compensation_factor:
+      id: ${solar_charger_name}_temperature_compensation_factor
+      name: ${name}_${solar_charger_name}_temperature_compensation_factor
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_working_mode:
+      id: ${solar_charger_name}_load_working_mode
+      name: ${name}_${solar_charger_name}_load_working_mode
+
+        #################### Energies (kept in the package) ##################
+
+  - platform: total_daily_energy
+    id: ${solar_charger_name}_battery_charging_energy_today
+    name: ${name}_${solar_charger_name}_battery_charging_energy_today
+    power_id: ${solar_charger_name}_charging_power
+    unit_of_measurement: 'kWh'
+    state_class: total_increasing
+    device_class: energy
+    accuracy_decimals: 1
+    icon: mdi:counter
+    method: trapezoid
+    filters:
+      - multiply: 0.001
+
+  - platform: template
+    name: ${name}_${solar_charger_name}_battery_charging_energy_yesterday
+    id: ${solar_charger_name}_battery_charging_energy_yesterday
+    unit_of_measurement: 'kWh'
+    state_class: total_increasing
+    device_class: energy
+    accuracy_decimals: 1
+    icon: mdi:counter
+    update_interval: ${solar_charger_template_update}
+    lambda: |-
+      return (id(${solar_charger_name}_battery_charging_energy_yesterday).state = id(${solar_charger_name}_battery_charging_energy_yesterday_global));
+
+  - platform: total_daily_energy
+    id: ${solar_charger_name}_pv_energy_today
+    name: ${name}_${solar_charger_name}_pv_energy_today
+    power_id: ${solar_charger_name}_pv_power
+    unit_of_measurement: 'kWh'
+    state_class: total_increasing
+    device_class: energy
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+        # Multiplication factor from W to kW is 0.001
+      - multiply: 0.001
+    icon: mdi:counter
+
+  - platform: template
+    id: ${solar_charger_name}_pv_energy_yesterday
+    name: ${name}_${solar_charger_name}_pv_energy_yesterday
+    unit_of_measurement: 'kWh'
+    accuracy_decimals: 1
+    icon: mdi:counter
+    state_class: total_increasing
+    device_class: energy
+    update_interval: ${solar_charger_template_update}
+    lambda: |-
+      return (id( ${solar_charger_name}_pv_energy_yesterday).state = id( ${solar_charger_name}_pv_energy_yesterday_global ));
+
+text_sensor:
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    product_model:
+      id: ${solar_charger_name}_product_model
+      name: ${name}_${solar_charger_name}_product_model
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    product_type:
+      id: ${solar_charger_name}_product_type
+      name: ${name}_${solar_charger_name}_product_type
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    charging_mode:
+      id: ${solar_charger_name}_charging_mode
+      name: ${name}_${solar_charger_name}_charging_mode
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_type:
+      id: ${solar_charger_name}_battery_type_text
+      name: ${name}_${solar_charger_name}_battery_type_text
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    warnings_and_errors_hi:
+      id: ${solar_charger_name}_warnings_and_errors_hi_text
+      name: ${name}_${solar_charger_name}_warnings_and_errors_hi_text
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    warnings_and_errors_low:
+      id: ${solar_charger_name}_warnings_and_errors_low_text
+      name: ${name}_${solar_charger_name}_warnings_and_errors_low_text
+
+binary_sensor:
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_dc_charging_status:
+      id: ${solar_charger_name}_load_dc_charging_status
+      name: ${name}_${solar_charger_name}_load_dc_charging_status
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    street_light_status:
+      id: ${solar_charger_name}_street_light_status
+      name: ${name}_${solar_charger_name}_street_light_status
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    status:
+      id: ${solar_charger_name}_status
+      name: ${name}_${solar_charger_name}_status
+
+switch:
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_on_off_command:
+      id: ${solar_charger_name}_load_on_off_command
+      name: ${name}_${solar_charger_name}_load_on_off_command
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_dc_on_off_command:
+      id: ${solar_charger_name}_load_dc_on_off_command
+      name: ${name}_${solar_charger_name}_load_dc_on_off_command
+
+button:
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    refresh:
+      id: ${solar_charger_name}_refresh_button
+      name: ${name}_${solar_charger_name}_refresh
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_on:
+      id: ${solar_charger_name}_load_on_button
+      name: ${name}_${solar_charger_name}_load_on
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_off:
+      id: ${solar_charger_name}_load_off_button
+      name: ${name}_${solar_charger_name}_load_off
+
+select:
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_type:
+      id: ${solar_charger_name}_battery_type_select
+      name: ${name}_${solar_charger_name}_battery_type_select
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_voltage_setting:
+      id: ${solar_charger_name}_battery_voltage_setting_select
+      name: ${name}_${solar_charger_name}_battery_voltage_setting_select
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    load_charging_mode:
+      id: ${solar_charger_name}_load_charging_mode_select
+      name: ${name}_${solar_charger_name}_load_charging_mode_select
+
+number:
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    overdischarge_time_delay:
+      id: ${solar_charger_name}_overdischarge_time_delay_number
+      name: ${name}_${solar_charger_name}_overdischarge_time_delay_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    equalizing_charging_time:
+      id: ${solar_charger_name}_equalizing_charging_time_number
+      name: ${name}_${solar_charger_name}_equalizing_charging_time_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    boost_charging_time:
+      id: ${solar_charger_name}_boost_charging_time_number
+      name: ${name}_${solar_charger_name}_boost_charging_time_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    equalizing_charging_interval:
+      id: ${solar_charger_name}_equalizing_charging_interval_number
+      name: ${name}_${solar_charger_name}_equalizing_charging_interval_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    temperature_compensation_coefficient:
+      id: ${solar_charger_name}_temperature_compensation_coefficient_number
+      name: ${name}_${solar_charger_name}_temperature_compensation_coefficient_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    charging_current_limit:
+      id: ${solar_charger_name}_charging_current_limit_number
+      name: ${name}_${solar_charger_name}_charging_current_limit_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    battery_capacity:
+      id: ${solar_charger_name}_battery_capacity_number
+      name: ${name}_${solar_charger_name}_battery_capacity_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    over_voltage_threshold:
+      id: ${solar_charger_name}_over_voltage_threshold_number
+      name: ${name}_${solar_charger_name}_over_voltage_threshold_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    charging_voltage_limit:
+      id: ${solar_charger_name}_charging_voltage_limit_number
+      name: ${name}_${solar_charger_name}_charging_voltage_limit_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    equalizing_charge_voltage:
+      id: ${solar_charger_name}_equalizing_charge_voltage_number
+      name: ${name}_${solar_charger_name}_equalizing_charge_voltage_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    boost_voltage:
+      id: ${solar_charger_name}_boost_voltage_number
+      name: ${name}_${solar_charger_name}_boost_voltage_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    float_voltage:
+      id: ${solar_charger_name}_float_voltage_number
+      name: ${name}_${solar_charger_name}_float_voltage_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    boost_charging_recovery_voltage:
+      id: ${solar_charger_name}_boost_charging_recovery_voltage_number
+      name: ${name}_${solar_charger_name}_boost_charging_recovery_voltage_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    over_discharge_recovery_voltage:
+      id: ${solar_charger_name}_over_discharge_recovery_voltage_number
+      name: ${name}_${solar_charger_name}_over_discharge_recovery_voltage_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    under_voltage_warning:
+      id: ${solar_charger_name}_under_voltage_warning_number
+      name: ${name}_${solar_charger_name}_under_voltage_warning_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    over_discharge_voltage:
+      id: ${solar_charger_name}_over_discharge_voltage_number
+      name: ${name}_${solar_charger_name}_over_discharge_voltage_number
+      mode: slider
+
+  - platform: srne
+    srne_id: ${solar_charger_name}_srne
+    discharge_limit_voltage:
+      id: ${solar_charger_name}_discharge_limit_voltage_number
+      name: ${name}_${solar_charger_name}_discharge_limit_voltage_number
+      mode: slider
