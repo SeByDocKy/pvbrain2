@@ -19,6 +19,10 @@ teleinfo:
     id: ${linky_name}
     update_interval: ${linky_update_interval}
     historical_mode: false
+    power_estimation:
+      default_cosphi: 0.85
+      cosphi_samples: 12
+      cosphi_min_energy: 4
     
 # https://esphome.io/components/sensor/index.html
 sensor:
