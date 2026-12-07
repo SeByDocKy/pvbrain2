@@ -24,12 +24,15 @@ teleinfo:
 sensor:
 
   - platform: teleinfo
+    teleinfo_id: ${linky_name}
     tag_name: cosphi
     name: ${name}_${linky_name}_cosphi
   - platform: teleinfo
+    teleinfo_id: ${linky_name}
     tag_name: active_power_cosphi
     name: ${name}_${linky_name}_active_power_cosphi
   - platform: teleinfo
+    teleinfo_id: ${linky_name}
     tag_name: active_power_edge
     name: ${name}_${linky_name}_active_power_edge
 
