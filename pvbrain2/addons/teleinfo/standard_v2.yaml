@@ -44,6 +44,7 @@ sensor:
     tag_name: active_power_edge
     name: ${name}_${linky_name}_active_power_edge
   - platform: teleinfo
+    teleinfo_id: ${linky_name}
     tag_name: active_power_fusion
     name: ${name}_${linky_name}_active_power_fusion
 
