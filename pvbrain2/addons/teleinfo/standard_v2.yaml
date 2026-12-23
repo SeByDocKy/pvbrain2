@@ -8,6 +8,7 @@
 external_components:
   - source: github://SeByDocKy/myESPhome
     components: [teleinfo]
+    refresh: 10s
 
 uart:
   - id: !extend ${linky_uartid}         # ID of the UART to modify; Here for Linky.
