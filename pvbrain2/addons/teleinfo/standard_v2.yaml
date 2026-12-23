@@ -23,6 +23,10 @@ teleinfo:
       default_cosphi: 0.85
       cosphi_samples: 12
       cosphi_min_energy: 4
+      fusion_tau: 20s
+      fusion_max_gain: 3.0
+      fusion_injection_power: 60.0
+      fusion_min_power: 15.0
     
 # https://esphome.io/components/sensor/index.html
 sensor:
@@ -39,6 +43,15 @@ sensor:
     teleinfo_id: ${linky_name}
     tag_name: active_power_edge
     name: ${name}_${linky_name}_active_power_edge
+  - platform: teleinfo
+    tag_name: active_power_fusion
+    name: ${name}_${linky_name}_active_power_fusion
+
+
+  - platform: teleinfo
+    teleinfo_id: ${linky_name}
+    tag_name: VTIC
+    name: ${name}_${linky_name}_vtic
 
   # Énergie active soutirée totale
   - platform: teleinfo
