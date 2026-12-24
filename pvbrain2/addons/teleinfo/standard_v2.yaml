@@ -35,6 +35,23 @@ sensor:
 
   - platform: teleinfo
     teleinfo_id: ${linky_name}
+    tag_name: frame_period
+    name: ${name}_${linky_name}_frame_period
+  - platform: teleinfo
+    teleinfo_id: ${linky_name}
+    tag_name: crc_errors
+    name: ${name}_${linky_name}_crc_errors
+  - platform: teleinfo
+    teleinfo_id: ${linky_name}
+    tag_name: lost_frames
+    name: ${name}_${linky_name}_lost_frames
+  - platform: teleinfo
+    teleinfo_id: ${linky_name}
+    tag_name: estimator_restarts
+    name: ${name}_${linky_name}_estimator_restarts
+
+  - platform: teleinfo
+    teleinfo_id: ${linky_name}
     tag_name: cosphi
     name: ${name}_${linky_name}_cosphi
   - platform: teleinfo
