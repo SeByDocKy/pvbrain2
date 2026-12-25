@@ -621,7 +621,7 @@ packages:
   #     powermeter_update_interval: '2s'
   #     powermeter_template_update: '2s'
 
-  # path: pvbrain2/powermeter/ac/jsy/device_jsy1088.yaml
+  # powermeter_8: pvbrain2/powermeter/ac/jsy/device_jsy1088.yaml
   #   vars:
   #     powermeter_name: 'jsy1088'
   #     powermeter_modbus_id: 'modbus_9600_2'
