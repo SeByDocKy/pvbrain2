@@ -1,0 +1,357 @@
+# JSY1088 single-phase 2-channel energy meter (RS485 Modbus RTU), component jsy1088
+# Package vars:
+#   powermeter_name, powermeter_modbus_id (id of the modbus bus), powermeter_modbus_address
+#   powermeter_suffix1, powermeter_suffix2 (name of each channel, e.g. solar / grid)
+#   powermeter_fast_update_interval (optional, default 1s: measurements, alarms, relays)
+#   powermeter_slow_update_interval (optional, default 60s: versions and settings)
+#   powermeter_template_update
+# Meter defaults: address 1, 9600 baud, 8N1. Current and power are signed (bidirectional).
+
+defaults:
+  powermeter_fast_update_interval: 1s
+  powermeter_slow_update_interval: 60s
+
+external_components:
+  - source: github://SeByDocKy/myESPhome@main
+    components: [jsy1088]
+    refresh: 0s
+
+globals:
+  - id: ${powermeter_name}_pos_energy_yesterday_global_${powermeter_suffix1}
+    type: float
+    restore_value: yes
+  - id: ${powermeter_name}_neg_energy_yesterday_global_${powermeter_suffix1}
+    type: float
+    restore_value: yes
+  - id: ${powermeter_name}_pos_energy_yesterday_global_${powermeter_suffix2}
+    type: float
+    restore_value: yes
+  - id: ${powermeter_name}_neg_energy_yesterday_global_${powermeter_suffix2}
+    type: float
+    restore_value: yes
+
+time:
+  - platform: homeassistant #sntp
+    id: !extend my_time
+    on_time:
+      - seconds: ${my_second}
+        minutes: ${my_minute}
+        hours: ${my_hours}
+        then:
+          - globals.set:
+              id: ${powermeter_name}_pos_energy_yesterday_global_${powermeter_suffix1}
+              value: !lambda return id(${powermeter_name}_pos_energy_today_${powermeter_suffix1}).state;
+          - globals.set:
+              id: ${powermeter_name}_neg_energy_yesterday_global_${powermeter_suffix1}
+              value: !lambda return id(${powermeter_name}_neg_energy_today_${powermeter_suffix1}).state;
+          - globals.set:
+              id: ${powermeter_name}_pos_energy_yesterday_global_${powermeter_suffix2}
+              value: !lambda return id(${powermeter_name}_pos_energy_today_${powermeter_suffix2}).state;
+          - globals.set:
+              id: ${powermeter_name}_neg_energy_yesterday_global_${powermeter_suffix2}
+              value: !lambda return id(${powermeter_name}_neg_energy_today_${powermeter_suffix2}).state;
+
+modbus_controller:
+  # Measurements 0x0040-0x0057
+  - id: ${powermeter_name}_fast_modbus_controller
+    modbus_id: ${powermeter_modbus_id}
+    address: ${powermeter_modbus_address}
+    update_interval: ${powermeter_fast_update_interval}
+  # Versions and settings
+  - id: ${powermeter_name}_slow_modbus_controller
+    modbus_id: ${powermeter_modbus_id}
+    address: ${powermeter_modbus_address}
+    update_interval: ${powermeter_slow_update_interval}
+
+jsy1088:
+  - id: ${powermeter_name}_id
+    modbus_controller_id: ${powermeter_name}_fast_modbus_controller
+    slow_modbus_controller_id: ${powermeter_name}_slow_modbus_controller
+
+sensor:
+  - platform: jsy1088
+    jsy1088_id: ${powermeter_name}_id
+    voltage1:
+      name: ${name}_${powermeter_name}_voltage_${powermeter_suffix1}
+    current1:
+      name: ${name}_${powermeter_name}_current_${powermeter_suffix1}
+    power1:
+      name: ${name}_${powermeter_name}_power_${powermeter_suffix1}
+      id: ${powermeter_name}_power_${powermeter_suffix1}
+    energy1:
+      name: ${name}_${powermeter_name}_energy_${powermeter_suffix1}
+    power_factor1:
+      name: ${name}_${powermeter_name}_power_factor_${powermeter_suffix1}
+    frequency1:
+      name: ${name}_${powermeter_name}_frequency_${powermeter_suffix1}
+    temperature1:
+      name: ${name}_${powermeter_name}_temperature_${powermeter_suffix1}
+    voltage2:
+      name: ${name}_${powermeter_name}_voltage_${powermeter_suffix2}
+    current2:
+      name: ${name}_${powermeter_name}_current_${powermeter_suffix2}
+    power2:
+      name: ${name}_${powermeter_name}_power_${powermeter_suffix2}
+      id: ${powermeter_name}_power_${powermeter_suffix2}
+    energy2:
+      name: ${name}_${powermeter_name}_energy_${powermeter_suffix2}
+    power_factor2:
+      name: ${name}_${powermeter_name}_power_factor_${powermeter_suffix2}
+    frequency2:
+      name: ${name}_${powermeter_name}_frequency_${powermeter_suffix2}
+    temperature2:
+      name: ${name}_${powermeter_name}_temperature_${powermeter_suffix2}
+
+  ##### Positive energy, channel 1 #####
+
+  - platform: template
+    name: ${name}_${powermeter_name}_pos_power_${powermeter_suffix1}
+    id: ${powermeter_name}_pos_power_${powermeter_suffix1}
+    unit_of_measurement: 'W'
+    device_class: power
+    accuracy_decimals: 1
+    update_interval: ${powermeter_template_update}
+    icon: mdi:power
+    lambda: |-
+      const float p = id(${powermeter_name}_power_${powermeter_suffix1}).state;
+      return p > 0.0f ? p : 0.0f;
+
+  - platform: total_daily_energy
+    name: ${name}_${powermeter_name}_pos_energy_today_${powermeter_suffix1}
+    id: ${powermeter_name}_pos_energy_today_${powermeter_suffix1}
+    power_id: ${powermeter_name}_pos_power_${powermeter_suffix1}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+      - multiply: 0.001
+    icon: mdi:counter
+
+  - platform: template
+    name: ${name}_${powermeter_name}_pos_energy_yesterday_${powermeter_suffix1}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    icon: mdi:counter
+    update_interval: ${powermeter_template_update}
+    lambda: return id(${powermeter_name}_pos_energy_yesterday_global_${powermeter_suffix1});
+
+  ##### Negative energy, channel 1 #####
+
+  - platform: template
+    name: ${name}_${powermeter_name}_neg_power_${powermeter_suffix1}
+    id: ${powermeter_name}_neg_power_${powermeter_suffix1}
+    unit_of_measurement: 'W'
+    device_class: power
+    accuracy_decimals: 1
+    update_interval: ${powermeter_template_update}
+    icon: mdi:power
+    lambda: |-
+      const float p = id(${powermeter_name}_power_${powermeter_suffix1}).state;
+      return p < 0.0f ? p : 0.0f;
+
+  - platform: total_daily_energy
+    name: ${name}_${powermeter_name}_neg_energy_today_${powermeter_suffix1}
+    id: ${powermeter_name}_neg_energy_today_${powermeter_suffix1}
+    power_id: ${powermeter_name}_neg_power_${powermeter_suffix1}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+      - multiply: 0.001
+    icon: mdi:counter
+
+  - platform: template
+    name: ${name}_${powermeter_name}_neg_energy_yesterday_${powermeter_suffix1}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    icon: mdi:counter
+    update_interval: ${powermeter_template_update}
+    lambda: return id(${powermeter_name}_neg_energy_yesterday_global_${powermeter_suffix1});
+
+  ##### Positive energy, channel 2 #####
+
+  - platform: template
+    name: ${name}_${powermeter_name}_pos_power_${powermeter_suffix2}
+    id: ${powermeter_name}_pos_power_${powermeter_suffix2}
+    unit_of_measurement: 'W'
+    device_class: power
+    accuracy_decimals: 1
+    update_interval: ${powermeter_template_update}
+    icon: mdi:power
+    lambda: |-
+      const float p = id(${powermeter_name}_power_${powermeter_suffix2}).state;
+      return p > 0.0f ? p : 0.0f;
+
+  - platform: total_daily_energy
+    name: ${name}_${powermeter_name}_pos_energy_today_${powermeter_suffix2}
+    id: ${powermeter_name}_pos_energy_today_${powermeter_suffix2}
+    power_id: ${powermeter_name}_pos_power_${powermeter_suffix2}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+      - multiply: 0.001
+    icon: mdi:counter
+
+  - platform: template
+    name: ${name}_${powermeter_name}_pos_energy_yesterday_${powermeter_suffix2}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    icon: mdi:counter
+    update_interval: ${powermeter_template_update}
+    lambda: return id(${powermeter_name}_pos_energy_yesterday_global_${powermeter_suffix2});
+
+  ##### Negative energy, channel 2 #####
+
+  - platform: template
+    name: ${name}_${powermeter_name}_neg_power_${powermeter_suffix2}
+    id: ${powermeter_name}_neg_power_${powermeter_suffix2}
+    unit_of_measurement: 'W'
+    device_class: power
+    accuracy_decimals: 1
+    update_interval: ${powermeter_template_update}
+    icon: mdi:power
+    lambda: |-
+      const float p = id(${powermeter_name}_power_${powermeter_suffix2}).state;
+      return p < 0.0f ? p : 0.0f;
+
+  - platform: total_daily_energy
+    name: ${name}_${powermeter_name}_neg_energy_today_${powermeter_suffix2}
+    id: ${powermeter_name}_neg_energy_today_${powermeter_suffix2}
+    power_id: ${powermeter_name}_neg_power_${powermeter_suffix2}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+      - multiply: 0.001
+    icon: mdi:counter
+
+  - platform: template
+    name: ${name}_${powermeter_name}_neg_energy_yesterday_${powermeter_suffix2}
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    accuracy_decimals: 1
+    icon: mdi:counter
+    update_interval: ${powermeter_template_update}
+    lambda: return id(${powermeter_name}_neg_energy_yesterday_global_${powermeter_suffix2});
+
+text_sensor:
+  - platform: jsy1088
+    jsy1088_id: ${powermeter_name}_id
+    model:
+      name: ${name}_${powermeter_name}_model
+    hardware_version:
+      name: ${name}_${powermeter_name}_hardware_version
+    software_version:
+      name: ${name}_${powermeter_name}_software_version
+    protocol_version:
+      name: ${name}_${powermeter_name}_protocol_version
+
+binary_sensor:
+  - platform: jsy1088
+    jsy1088_id: ${powermeter_name}_id
+    voltage_alarm1:
+      name: ${name}_${powermeter_name}_voltage_alarm_${powermeter_suffix1}
+    current_alarm1:
+      name: ${name}_${powermeter_name}_current_alarm_${powermeter_suffix1}
+    temperature_alarm1:
+      name: ${name}_${powermeter_name}_temperature_alarm_${powermeter_suffix1}
+    voltage_alarm2:
+      name: ${name}_${powermeter_name}_voltage_alarm_${powermeter_suffix2}
+    current_alarm2:
+      name: ${name}_${powermeter_name}_current_alarm_${powermeter_suffix2}
+    temperature_alarm2:
+      name: ${name}_${powermeter_name}_temperature_alarm_${powermeter_suffix2}
+    status:
+      name: ${name}_${powermeter_name}_status
+
+switch:
+  - platform: jsy1088
+    jsy1088_id: ${powermeter_name}_id
+    relay1:
+      name: ${name}_${powermeter_name}_relay_${powermeter_suffix1}
+      id: ${powermeter_name}_relay_${powermeter_suffix1}
+    trip_on_voltage_alarm1:
+      name: ${name}_${powermeter_name}_trip_on_voltage_alarm_${powermeter_suffix1}
+    trip_on_current_alarm1:
+      name: ${name}_${powermeter_name}_trip_on_current_alarm_${powermeter_suffix1}
+    trip_on_temperature_alarm1:
+      name: ${name}_${powermeter_name}_trip_on_temperature_alarm_${powermeter_suffix1}
+    relay2:
+      name: ${name}_${powermeter_name}_relay_${powermeter_suffix2}
+      id: ${powermeter_name}_relay_${powermeter_suffix2}
+    trip_on_voltage_alarm2:
+      name: ${name}_${powermeter_name}_trip_on_voltage_alarm_${powermeter_suffix2}
+    trip_on_current_alarm2:
+      name: ${name}_${powermeter_name}_trip_on_current_alarm_${powermeter_suffix2}
+    trip_on_temperature_alarm2:
+      name: ${name}_${powermeter_name}_trip_on_temperature_alarm_${powermeter_suffix2}
+    buzzer:
+      name: ${name}_${powermeter_name}_buzzer
+
+button:
+  - platform: jsy1088
+    jsy1088_id: ${powermeter_name}_id
+    reset_energy1:
+      name: ${name}_${powermeter_name}_reset_energy_${powermeter_suffix1}
+    reset_energy2:
+      name: ${name}_${powermeter_name}_reset_energy_${powermeter_suffix2}
+    refresh:
+      name: ${name}_${powermeter_name}_refresh
+
+number:
+  - platform: jsy1088
+    jsy1088_id: ${powermeter_name}_id
+    voltage_ratio1:
+      name: ${name}_${powermeter_name}_voltage_ratio_${powermeter_suffix1}
+    current_ratio1:
+      name: ${name}_${powermeter_name}_current_ratio_${powermeter_suffix1}
+    voltage_limit1:
+      name: ${name}_${powermeter_name}_voltage_limit_${powermeter_suffix1}
+    voltage_alarm_delay1:
+      name: ${name}_${powermeter_name}_voltage_alarm_delay_${powermeter_suffix1}
+    current_limit1:
+      name: ${name}_${powermeter_name}_current_limit_${powermeter_suffix1}
+    current_alarm_delay1:
+      name: ${name}_${powermeter_name}_current_alarm_delay_${powermeter_suffix1}
+    temperature_limit1:
+      name: ${name}_${powermeter_name}_temperature_limit_${powermeter_suffix1}
+    temperature_alarm_delay1:
+      name: ${name}_${powermeter_name}_temperature_alarm_delay_${powermeter_suffix1}
+    voltage_ratio2:
+      name: ${name}_${powermeter_name}_voltage_ratio_${powermeter_suffix2}
+    current_ratio2:
+      name: ${name}_${powermeter_name}_current_ratio_${powermeter_suffix2}
+    voltage_limit2:
+      name: ${name}_${powermeter_name}_voltage_limit_${powermeter_suffix2}
+    voltage_alarm_delay2:
+      name: ${name}_${powermeter_name}_voltage_alarm_delay_${powermeter_suffix2}
+    current_limit2:
+      name: ${name}_${powermeter_name}_current_limit_${powermeter_suffix2}
+    current_alarm_delay2:
+      name: ${name}_${powermeter_name}_current_alarm_delay_${powermeter_suffix2}
+    temperature_limit2:
+      name: ${name}_${powermeter_name}_temperature_limit_${powermeter_suffix2}
+    temperature_alarm_delay2:
+      name: ${name}_${powermeter_name}_temperature_alarm_delay_${powermeter_suffix2}
+    noise_current:
+      name: ${name}_${powermeter_name}_noise_current
+
+  ##### Communication settings: uncomment only to reconfigure the meter #####
+#     modbus_address:
+#       name: ${name}_${powermeter_name}_modbus_address
+
+# select:
+#   - platform: jsy1088
+#     jsy1088_id: ${powermeter_name}_id
+#     baud_rate:
+#       name: ${name}_${powermeter_name}_baud_rate
+#     data_format:
+#       name: ${name}_${powermeter_name}_data_format
