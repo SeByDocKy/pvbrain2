@@ -621,6 +621,17 @@ packages:
   #     powermeter_update_interval: '2s'
   #     powermeter_template_update: '2s'
 
+  # path: pvbrain2/powermeter/ac/jsy/device_jsy1088.yaml
+  #   vars:
+  #     powermeter_name: 'jsy1088'
+  #     powermeter_modbus_id: 'modbus_9600_2'
+  #     powermeter_modbus_address: '8'
+  #     powermeter_suffix1: 'solar'
+  #     powermeter_suffix2: 'grid'
+  #     powermeter_fast_update_interval: '2s'
+  #     powermeter_slow_update_interval: '60s'
+  #     powermeter_template_update: '2s'   
+
   ################### DC powermeter  ################
 
   # powermeter_8: !include
