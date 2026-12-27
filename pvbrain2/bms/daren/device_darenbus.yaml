@@ -1,0 +1,22 @@
+# Updated : 2026.12.27
+# Version : 1.0.0
+# GitHub  : https://github.com/SeByDocKy/pvbrain2
+
+# RS485 bus of the Daren / BASEN BMS. Include once per line, then device_darenbms.yaml once per pack.
+# The UART must run at 19200 bauds 8N1 (uartN_baudrate: '19200').
+# On a physical ESP32 UART, also set rx_buffer_size: 512 on that UART.
+#
+# vars:
+#   daren_id      : 'daren_bus1'
+#   daren_uart_id : uart_${uart_hub_bus}_4
+
+external_components:
+  - source: github://SeByDocKy/myESPhome@main
+    components: [daren, daren_bms]
+    refresh: 10s
+
+daren:
+  - id: ${daren_id}
+    uart_id: ${daren_uart_id}
+    response_timeout: 500ms
+    # flow_control_pin: GPIO16  # only for transceivers with DE/RE pins
