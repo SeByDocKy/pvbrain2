@@ -1,9 +1,8 @@
 binary_sensor:
-  - id: ${emergency_emergency_binary_sensor_id}
+  - id: ${emergency_binary_sensor_id}
     !extend:
       on_press:
         then:
           - switch.turn_off: ${emergency_switch1_id}
           - delay: 1s
           - switch.turn_on: ${emergency_switch2_id}
-          # Ajoute ici tes actions (ex. switch.toggle, homeassistant.event, etc.)
