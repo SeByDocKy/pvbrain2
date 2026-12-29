@@ -1,8 +1,7 @@
 binary_sensor:
-  - id: ${emergency_binary_sensor_id}
-    !extend:
-      on_press:
-        then:
-          - switch.turn_off: ${emergency_switch1_id}
-          - delay: 1s
-          - switch.turn_on: ${emergency_switch2_id}
+  - id: !extend ${emergency_binary_sensor_id}
+    on_press:
+      then:
+        - switch.turn_off: ${emergency_switch1_id}
+        - delay: 1s
+        - switch.turn_on: ${emergency_switch2_id}
