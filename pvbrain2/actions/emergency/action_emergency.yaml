@@ -6,7 +6,7 @@ binary_sensor:
             switch.is_on: ${emergency_switch1_id}
           then:  
             - switch.turn_off: ${emergency_switch1_id}
-        - delay: 1s
+            - delay: 1s  
         - if:
             swith.is_off: ${emergency_switch2_id}
           then:
