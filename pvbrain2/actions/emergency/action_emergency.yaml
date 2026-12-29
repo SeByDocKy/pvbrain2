@@ -1,15 +1,40 @@
+# Extension (dans l'autre fichier : package ou YAML principal)
 binary_sensor:
   - id: !extend ${emergency_binary_sensor_id}
     on_press:
       then:
-        - if: 
-            condition:
-              switch.is_on: ${emergency_switch1_id}
-          then:  
-            - switch.turn_off: ${emergency_switch1_id}
-            - delay: 1s  
         - if:
             condition:
-              swith.is_off: ${emergency_switch2_id}
-          then:
-            - switch.turn_on: ${emergency_switch2_id}
+              switch.is_on: ${emergency_switch1_id}
+            then:
+              - switch.turn_off: ${emergency_switch1_id}
+              - delay: 1s
+        - if:
+            condition:
+              switch.is_off: ${emergency_switch2_id}
+            then:
+              - switch.turn_on: ${emergency_switch2_id}
+
+
+
+
+
+
+
+
+
+# binary_sensor:
+#   - id: !extend ${emergency_binary_sensor_id}
+#     on_press:
+#       then:
+#         - if: 
+#             condition:
+#               switch.is_on: ${emergency_switch1_id}
+#           then:  
+#             - switch.turn_off: ${emergency_switch1_id}
+#             - delay: 1s  
+#         - if:
+#             condition:
+#               swith.is_off: ${emergency_switch2_id}
+#           then:
+#             - switch.turn_on: ${emergency_switch2_id}
