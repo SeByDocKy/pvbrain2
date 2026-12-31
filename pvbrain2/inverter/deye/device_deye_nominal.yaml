@@ -831,7 +831,7 @@ sensor:
 
   - platform: total_daily_energy          # PV1 energy (integrated from register 186)
     name: ${name}_${inverter_name}_pv2_energy_today
-    id: ${inverter_name}_pv1_energy_today
+    id: ${inverter_name}_pv2_energy_today
     power_id: ${inverter_name}_pv2_power
     unit_of_measurement: 'kWh'
     device_class: energy
@@ -871,7 +871,7 @@ sensor:
 
   - platform: total_daily_energy          # PV1 energy (integrated from register 186)
     name: ${name}_${inverter_name}_pv3_energy_today
-    id: ${inverter_name}_pv1_energy_today
+    id: ${inverter_name}_pv3_energy_today
     power_id: ${inverter_name}_pv3_power
     unit_of_measurement: 'kWh'
     device_class: energy
