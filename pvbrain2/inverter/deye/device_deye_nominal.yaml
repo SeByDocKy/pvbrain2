@@ -36,6 +36,15 @@ globals:
   - id: ${inverter_name}_battery_discharging_energy_yesterday_global
     type: float
     restore_value: yes
+  - id: ${inverter_name}_pv1_energy_yesterday_global
+    type: float
+    restore_value: yes
+  - id: ${inverter_name}_pv2_energy_yesterday_global
+    type: float
+    restore_value: yes
+  - id: ${inverter_name}_pv3_energy_yesterday_global
+    type: float
+    restore_value: yes   
 
 time:
   - platform: homeassistant #sntp
@@ -57,6 +66,16 @@ time:
           - globals.set:
               id: ${inverter_name}_battery_discharging_energy_yesterday_global
               value: !lambda return ( id(${inverter_name}_battery_discharging_energy_yesterday_global) =  float( id(${inverter_name}_battery_discharging_energy_today).state) ); 
+          - globals.set:
+              id: ${inverter_name}_pv1_energy_yesterday_global
+              value: !lambda return id(${inverter_name}_pv1_energy_today).state;
+          - globals.set:
+              id: ${inverter_name}_pv2_energy_yesterday_global
+              value: !lambda return id(${inverter_name}_pv2_energy_today).state;
+          - globals.set:
+              id: ${inverter_name}_pv3_energy_yesterday_global
+              value: !lambda return id(${inverter_name}_pv3_energy_today).state;    
+
 
 binary_sensor:
 
@@ -769,6 +788,31 @@ sensor:
     reuse_previous_range: true                     # bridge 184→186
     filters:
       - lambda: return x * ${inverter_factor};
+
+  - platform: total_daily_energy          # PV1 energy (integrated from register 186)
+    name: ${name}_${inverter_name}_pv1_energy_today
+    id: ${inverter_name}_pv1_energy_today
+    power_id: ${inverter_name}_pv1_power
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    icon: mdi:counter
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+      # W -> kW
+      - multiply: 0.001
+
+  - platform: template
+    name: ${name}_${inverter_name}_pv1_energy_yesterday
+    id: ${inverter_name}_pv1_energy_yesterday
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    icon: mdi:counter
+    accuracy_decimals: 1
+    update_interval: ${inverter_template_update}
+    lambda: return id(${inverter_name}_pv1_energy_yesterday_global);
+  
     
   - platform: modbus_controller            # 187 PV2 Power
     modbus_controller_id: ${inverter_name}_modbus_controller
@@ -785,6 +829,31 @@ sensor:
     filters:
       - lambda: return x * ${inverter_factor};
 
+- platform: total_daily_energy          # PV1 energy (integrated from register 186)
+    name: ${name}_${inverter_name}_pv2_energy_today
+    id: ${inverter_name}_pv1_energy_today
+    power_id: ${inverter_name}_pv2_power
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    icon: mdi:counter
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+      # W -> kW
+      - multiply: 0.001
+
+  - platform: template
+    name: ${name}_${inverter_name}_pv2_energy_yesterday
+    id: ${inverter_name}_pv2_energy_yesterday
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    icon: mdi:counter
+    accuracy_decimals: 1
+    update_interval: ${inverter_template_update}
+    lambda: return id(${inverter_name}_pv2_energy_yesterday_global);
+    
+
   - platform: modbus_controller            # 188 PV3 Power
     modbus_controller_id: ${inverter_name}_modbus_controller
     name: ${name}_${inverter_name}_pv3_power
@@ -799,6 +868,30 @@ sensor:
     value_type: U_WORD
     filters:
       - lambda: return x * ${inverter_factor};
+
+  - platform: total_daily_energy          # PV1 energy (integrated from register 186)
+    name: ${name}_${inverter_name}_pv3_energy_today
+    id: ${inverter_name}_pv1_energy_today
+    power_id: ${inverter_name}_pv3_power
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    state_class: total_increasing
+    icon: mdi:counter
+    accuracy_decimals: 1
+    method: trapezoid
+    filters:
+      # W -> kW
+      - multiply: 0.001
+
+  - platform: template
+    name: ${name}_${inverter_name}_pv3_energy_yesterday
+    id: ${inverter_name}_pv3_energy_yesterday
+    unit_of_measurement: 'kWh'
+    device_class: energy
+    icon: mdi:counter
+    accuracy_decimals: 1
+    update_interval: ${inverter_template_update}
+    lambda: return id(${inverter_name}_pv3_energy_yesterday_global);  
 
   - platform: modbus_controller            # 190 Battery Output Power
     modbus_controller_id: ${inverter_name}_modbus_controller
